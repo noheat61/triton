@@ -35,7 +35,7 @@ jobs:
     outputs:
       packages: ${{ steps.packages.outputs.packages }}
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
     - name: Select changed LLVM packages
@@ -94,7 +94,7 @@ jobs:
     steps:
 
     - name: Checkout Repo
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         path: llvm-build
 
@@ -163,7 +163,7 @@ jobs:
         fi
 
     - name: Checkout LLVM
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: ${{ env.llvm_repository }}
         path: llvm-project
