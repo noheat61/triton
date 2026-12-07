@@ -1456,3 +1456,48 @@ module attributes {"ttg.target" = "cuda:120", "ttg.num-ctas" = 1 : i32, "ttg.num
     tt.return %0 : tensor<128x128xf32, #blocked>
   }
 }
+
+// -----
+
+// A sparse operand pruned in the kernel from one dense load: the load is laid
+// out in the dot-operand layout with twice the operand's kWidth (as a linear
+// layout), where each lane holds the whole group of four whose kept pair the
+// operand layout gives it, and the selection follows from there.
+
+// The selection is repeated by every warp along N, so the warps go along M.
+// CHECK-DAG: #[[$WIDE:.+]] = #ttg.linear<{register = {{\[}}[0, 1], [0, 2], [8, 0], [0, 16], [64, 0]], lane = {{\[}}[0, 4], [0, 8], [1, 0], [2, 0], [4, 0]], warp = {{\[}}[16, 0], [32, 0]], block = []}>
+// CHECK-DAG: #[[$GROUP:.+]] = #ttg.linear<{register = {{\[}}[8, 0], [0, 4], [64, 0]], lane = {{\[}}[0, 1], [0, 2], [1, 0], [2, 0], [4, 0]], warp = {{\[}}[16, 0], [32, 0]], block = []}>
+// CHECK-DAG: #[[$MMA_M:.+]] = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 8]}>
+#blocked = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+#blocked4 = #ttg.blocked<{sizePerThread = [1, 2, 2, 2], threadsPerWarp = [8, 4, 1, 1], warpsPerCTA = [4, 1, 1, 1], order = [3, 2, 1, 0]}>
+#blocked3 = #ttg.blocked<{sizePerThread = [1, 2, 2], threadsPerWarp = [8, 4, 1], warpsPerCTA = [4, 1, 1], order = [2, 1, 0]}>
+#blocked2 = #ttg.blocked<{sizePerThread = [1, 2], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+#blocked16 = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+#blockedb = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+module attributes {"ttg.target" = "cuda:89", "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, "ttg.threads-per-warp" = 32 : i32} {
+  // CHECK-LABEL: sparse_dot_pruned_load
+  tt.func public @sparse_dot_pruned_load(%ap: tensor<128x32x!tt.ptr<f16>, #blocked>,
+                                         %b: tensor<32x128xf16, #blockedb>,
+                                         %meta: tensor<128x2xi16, #blockedb>) -> tensor<128x128xf32, #blockedb> {
+    %cst = arith.constant dense<0.000000e+00> : tensor<128x128xf32, #blockedb>
+    // CHECK: %[[PTR:.*]] = ttg.convert_layout %{{.*}} -> tensor<128x32x!tt.ptr<f16>, #[[$WIDE]]>
+    // CHECK: tt.load %[[PTR]] : tensor<128x32x!tt.ptr<f16>, #[[$WIDE]]>
+    // CHECK-COUNT-3: tt.split
+    // CHECK: arith.cmpf ogt, {{.*}} : tensor<128x8xf16, #[[$GROUP]]>
+    // CHECK: arith.maximumf {{.*}} : tensor<128x8xf16, #[[$GROUP]]>
+    // CHECK: tt.dot_sparse {{.*}} -> tensor<128x128xf32, #[[$MMA_M]]>
+    %x = tt.load %ap : tensor<128x32x!tt.ptr<f16>, #blocked>
+    %g = tt.reshape %x : tensor<128x32xf16, #blocked> -> tensor<128x8x2x2xf16, #blocked4>
+    %ev, %od = tt.split %g : tensor<128x8x2x2xf16, #blocked4> -> tensor<128x8x2xf16, #blocked3>
+    %x0, %x2 = tt.split %ev : tensor<128x8x2xf16, #blocked3> -> tensor<128x8xf16, #blocked2>
+    %x1, %x3 = tt.split %od : tensor<128x8x2xf16, #blocked3> -> tensor<128x8xf16, #blocked2>
+    %h = arith.cmpf ogt, %x1, %x0 : tensor<128x8xf16, #blocked2>
+    %w01 = arith.select %h, %x1, %x0 : tensor<128x8xi1, #blocked2>, tensor<128x8xf16, #blocked2>
+    %w23 = arith.maximumf %x2, %x3 : tensor<128x8xf16, #blocked2>
+    %j = tt.join %w01, %w23 : tensor<128x8xf16, #blocked2> -> tensor<128x8x2xf16, #blocked3>
+    %r = tt.reshape %j : tensor<128x8x2xf16, #blocked3> -> tensor<128x16xf16, #blocked16>
+    %a = ttg.convert_layout %r : tensor<128x16xf16, #blocked16> -> tensor<128x16xf16, #blockedb>
+    %0 = tt.dot_sparse %a, %b, %cst, %meta : tensor<128x16xf16, #blockedb> meta tensor<128x2xi16, #blockedb> * tensor<32x128xf16, #blockedb> -> tensor<128x128xf32, #blockedb>
+    tt.return %0 : tensor<128x128xf32, #blockedb>
+  }
+}

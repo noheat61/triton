@@ -540,6 +540,13 @@ ttg::SharedEncodingTrait mlir::triton::getSharedEncoding(Operation *op) {
   if (localAllocEnc)
     return localAllocEnc;
 
+  // A load already in a layout shaped like a dot operand's mma microtile
+  // (e.g. a sparse operand selected in the kernel from the loaded tile) is
+  // read back from shared memory in that layout: swizzle as for a dot operand.
+  if (isa<ttg::LinearEncodingAttr>(ty.getEncoding()))
+    if (auto enc = swizzleDotOperandLike(ty, cgaLayout))
+      return enc;
+
   // Use generic layout. This won't be optimal for 2D tensors.
   return ttg::SwizzledSharedEncodingAttr::get(ty.getContext(), 1, 1, 1, order,
                                               cgaLayout);

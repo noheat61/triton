@@ -5,6 +5,7 @@ add_triton_library(TritonNvidiaGPUTransforms
   ConSanNVIDIA.cpp
   FenceInsertion.cpp
   FuseTMemLoadReduce.cpp
+  FuseSparsify24.cpp
   InterleaveTMem.cpp
   MMALowering.cpp
   OptimizeDescriptorEncoding.cpp

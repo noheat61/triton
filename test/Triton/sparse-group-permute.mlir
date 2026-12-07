@@ -117,6 +117,59 @@ tt.func @dfss_meta_packing(%q: tensor<64x64xf16>, %k: tensor<64x32xf16>,
 
 // -----
 
+// Nibbles that provably fit in 4 bits (here selects of constants and i1
+// extensions, as tl.sparsify_2_4 builds them) leave the top 16 bits of each i32
+// free, so word pairs share an i32 before the reduction: one shift by
+// 4 * j + 16 * h, an in-thread reduction over h, then the cross-lane one over j.
+
+// CHECK-LABEL: @dfss_meta_packing_paired
+tt.func @dfss_meta_packing_paired(%q: tensor<64x64xf16>, %k: tensor<64x32xf16>,
+                                  %v: tensor<32x64xf16>, %both: tensor<64x8xi1>,
+                                  %h01: tensor<64x8xi1>) -> tensor<64x64xf32> {
+  %zero = arith.constant dense<0.000000e+00> : tensor<64x32xf32>
+  %acc = arith.constant dense<0.000000e+00> : tensor<64x64xf32>
+  %c4 = arith.constant dense<4> : tensor<64x2xi32>
+  %c8 = arith.constant dense<8> : tensor<64x2xi32>
+  %c12 = arith.constant dense<12> : tensor<64x2xi32>
+  %n4 = arith.constant dense<4> : tensor<64x8xi32>
+  %n8 = arith.constant dense<8> : tensor<64x8xi32>
+  %s = tt.dot %q, %k, %zero : tensor<64x64xf16> * tensor<64x32xf16> -> tensor<64x32xf32>
+  %g = tt.reshape %s : tensor<64x32xf32> -> tensor<64x8x2x2xf32>
+  %lo, %hi = tt.split %g : tensor<64x8x2x2xf32> -> tensor<64x8x2xf32>
+  %kept = tt.reshape %lo : tensor<64x8x2xf32> -> tensor<64x16xf32>
+  %p = arith.truncf %kept : tensor<64x16xf32> to tensor<64x16xf16>
+  %h = arith.extui %h01 : tensor<64x8xi1> to tensor<64x8xi32>
+  %n8h = arith.addi %n8, %h : tensor<64x8xi32>
+  %nib = arith.select %both, %n4, %n8h : tensor<64x8xi1>, tensor<64x8xi32>
+  // CHECK: %[[N:.*]] = tt.reshape %{{.*}} : tensor<64x8xi32> -> tensor<64x2x2x2xi32>
+  // CHECK: %[[X:.*]] = tt.reshape %[[N]] : tensor<64x2x2x2xi32> -> tensor<64x1x2x4xi32>
+  // CHECK: %[[XS:.*]] = arith.shli %[[X]], %{{.*}} : tensor<64x1x2x4xi32>
+  // CHECK-NOT: arith.andi
+  // CHECK: %[[R0:.*]] = "tt.reduce"(%[[XS]]) <{axis = 2 : i32}>
+  // CHECK: arith.ori
+  // CHECK: %[[R1:.*]] = "tt.reduce"(%[[R0]]) <{axis = 2 : i32}>
+  // CHECK: arith.ori
+  // CHECK: %[[HI:.*]] = arith.shrui %[[R1]], %{{.*}} : tensor<64x1xi32>
+  // CHECK: %[[W:.*]] = tt.join %[[R1]], %[[HI]] : tensor<64x1xi32> -> tensor<64x1x2xi32>
+  // CHECK: %[[M:.*]] = tt.reshape %[[W]] : tensor<64x1x2xi32> -> tensor<64x2xi32>
+  // CHECK: arith.trunci %[[M]]
+  %n = tt.reshape %nib : tensor<64x8xi32> -> tensor<64x2x2x2xi32>
+  %ne, %no = tt.split %n : tensor<64x2x2x2xi32> -> tensor<64x2x2xi32>
+  %n0, %n2 = tt.split %ne : tensor<64x2x2xi32> -> tensor<64x2xi32>
+  %n1, %n3 = tt.split %no : tensor<64x2x2xi32> -> tensor<64x2xi32>
+  %s1 = arith.shli %n1, %c4 : tensor<64x2xi32>
+  %s2 = arith.shli %n2, %c8 : tensor<64x2xi32>
+  %s3 = arith.shli %n3, %c12 : tensor<64x2xi32>
+  %m01 = arith.ori %n0, %s1 : tensor<64x2xi32>
+  %m012 = arith.ori %m01, %s2 : tensor<64x2xi32>
+  %m = arith.ori %m012, %s3 : tensor<64x2xi32>
+  %meta = arith.trunci %m : tensor<64x2xi32> to tensor<64x2xi16>
+  %o = tt.dot_sparse %p, %v, %acc, %meta : tensor<64x16xf16> meta tensor<64x2xi16> * tensor<32x64xf16> -> tensor<64x64xf32>
+  tt.return %o : tensor<64x64xf32>
+}
+
+// -----
+
 // Shifts that are not c0 + j * step have no single-reduction form.
 
 // CHECK-LABEL: @dfss_meta_packing_irregular

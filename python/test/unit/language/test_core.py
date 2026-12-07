@@ -7528,6 +7528,73 @@ def test_dot_sparse_dynamic_groups(BLOCK_N, trans_k, library, device):
     assert '"tt.reduce"' in compiled.asm["ttir"]
 
 
+@pytest.mark.parametrize("BLOCK_K, num_warps", [(32, 4), (64, 4), (64, 8)])
+@pytest.mark.parametrize("by_magnitude", [False, True])
+@pytest.mark.parametrize("dtype", ["float16", "bfloat16"])
+def test_dot_sparse_pruned_load(BLOCK_K, num_warps, by_magnitude, dtype, device):
+    """Dynamic 2:4 on a loaded operand: every A tile of a pipelined GEMM is pruned
+    with tl.sparsify_2_4 right before tl.dot_sparse. Inputs are small integers, so
+    the reference is exact, ties included.
+
+    On mma.sp targets the tile is read from shared memory once, in the layout the
+    selection needs, and still copied there in 16-byte vectors; the selection
+    runs on half2 pairs of groups (triton-nvidia-fuse-sparsify-2-4), which is
+    only correct if it matches tl.sparsify_2_4 exactly, ties included.
+    """
+    if not is_cuda():
+        pytest.skip("NVIDIA backend only")
+    capability = torch.cuda.get_device_capability()
+    cc = capability[0] * 10 + capability[1]
+    if not (80 <= cc < 90 or 120 <= cc < 130):
+        pytest.skip("mma.sp targets only")
+
+    M, N, K, BLOCK_M, BLOCK_N = 128, 128, 256, 128, 128
+    rs = RandomState(17)
+    a = torch.tensor(rs.randint(-3, 4, size=(M, K)), device=device, dtype=getattr(torch, dtype))
+    b = torch.tensor(rs.randint(-2, 3, size=(K, N)), device=device, dtype=getattr(torch, dtype))
+    out = torch.empty((M, N), device=device, dtype=torch.float32)
+
+    @triton.jit
+    def kernel(a_ptr, b_ptr, c_ptr, M, N, K, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
+               BLOCK_K: tl.constexpr, BY_MAGNITUDE: tl.constexpr):
+        rm = tl.arange(0, BLOCK_M)
+        rn = tl.arange(0, BLOCK_N)
+        rk = tl.arange(0, BLOCK_K)
+        ap = a_ptr + rm[:, None] * K + rk[None, :]
+        bp = b_ptr + rk[:, None] * N + rn[None, :]
+        acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=tl.float32)
+        for _ in range(0, K, BLOCK_K):
+            vals, meta = tl.sparsify_2_4(tl.load(ap), BY_MAGNITUDE)
+            acc = tl.dot_sparse(vals, tl.load(bp), meta, acc)
+            ap += BLOCK_K
+            bp += BLOCK_K * N
+        tl.store(c_ptr + rm[:, None] * N + rn[None, :], acc)
+
+    compiled = kernel[(1, )](a, b, out, M, N, K, BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, BLOCK_K=BLOCK_K,
+                             BY_MAGNITUDE=by_magnitude, num_warps=num_warps, num_stages=3)
+
+    g = a.double().view(M, K // 4, 4)
+    key = g.abs() if by_magnitude else g
+    idx = torch.arange(4, device=device)
+    beats = (key[..., None, :] > key[..., :, None]) | ((key[..., None, :] == key[..., :, None]) &
+                                                       (idx[None, :] < idx[:, None]))
+    keep = beats.sum(-1) < 2
+    ref = (torch.where(keep, g, 0).view(M, K) @ b.double()).float()
+    torch.testing.assert_close(out, ref, atol=0, rtol=0)
+    ttgir = compiled.asm["ttgir"]
+    loop = ttgir[ttgir.index("scf.for"):]
+    # One read of each operand tile per iteration.
+    assert loop.count("ttg.local_load") == 2
+    # The selection is done two groups at a time in 16x2 registers, and not
+    # repeated by warps along N.
+    assert "tt.elementwise_inline_asm" in loop
+    assert re.search(rf"nvidia_mma<{{versionMajor = 2, versionMinor = 0, warpsPerCTA = \[{num_warps}, 1\]", ttgir)
+    # Both tiles are copied to shared memory in 16-byte vectors.
+    sizes = re.findall(r"cp\.async\.c[ag]\.shared\.global \[[^]]*\], \[[^]]*\], (0x[0-9a-f]+|\d+)",
+                       compiled.asm["ptx"])
+    assert sizes and all(int(x, 0) == 16 for x in sizes)
+
+
 @pytest.mark.skipif(not is_cuda(), reason="NVIDIA backend only")
 def test_dot_sparse_valid_ttir_3d(fresh_triton_cache):
     """Valid 3D batched dot_sparse generates tt.dot_sparse in TTIR."""

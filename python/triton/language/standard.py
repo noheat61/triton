@@ -620,8 +620,10 @@ def sparsify_2_4(x, by_magnitude: core.constexpr = False):
         # maximum rather than where saves instructions (~4% at D=128 attention).
         h01 = x1 > x0
         h23 = x3 > x2
-        w01 = core.maximum(x0, x1)
-        w23 = core.maximum(x2, x3)
+        # maximum computes bfloat16 in float32; the result is one of the
+        # inputs, so casting back is exact.
+        w01 = core.maximum(x0, x1).to(x.dtype)
+        w23 = core.maximum(x2, x3).to(x.dtype)
         both01 = core.minimum(x0, x1) >= w23
         both23 = core.minimum(x2, x3) > w01
     v0 = core.where(both01, x0, core.where(both23, x2, w01))

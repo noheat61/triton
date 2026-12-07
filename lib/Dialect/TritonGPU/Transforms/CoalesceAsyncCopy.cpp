@@ -151,15 +151,35 @@ struct CoalesceCheapAsyncCopyGlobalToLocal
     auto mod = copyOp->getParentOfType<ModuleOp>();
     int threadsPerWarp = triton::gpu::TritonGPUDialect::getThreadsPerWarp(mod);
     int64_t size = srcTy.getNumElements();
+    auto newEnc = coalescedAsyncCopyMap[copyOp];
+    if (newEnc == nullptr || newEnc == srcTy.getEncoding())
+      return failure();
+
+    // A load given a linear layout for its register users (e.g. a tile that is
+    // pruned to 2:4 right before a sparse dot) keeps that layout up to here,
+    // but the copy into shared memory does not need it.
+    if (isa<LinearEncodingAttr>(srcTy.getEncoding())) {
+      Value mask = copyOp.getMask();
+      auto newTy = srcTy.cloneWithEncoding(newEnc);
+      unsigned contiguity =
+          std::min<unsigned>(getContigPerThread(newTy)[getOrder(newTy)[0]],
+                             axisInfoAnalysis.getAlignment(copyOp.getSrc()));
+      if (mask)
+        contiguity = std::min<unsigned>(
+            contiguity, axisInfoAnalysis.getMaskAlignment(mask));
+      if (contiguity <= copyOp.getContiguity())
+        return failure();
+      retargetCopyOperandsToEncoding(copyOp, newEnc, axisInfoAnalysis,
+                                     rewriter);
+      rewriter.modifyOpInPlace(copyOp,
+                               [&]() { copyOp.setContiguity(contiguity); });
+      return success();
+    }
+
     // Assume the expensive copies are already coalesced.
     // Skip dtype smaller than 32 bits to avoid problems with contiguity.
     if (size >= numWarps * threadsPerWarp ||
         dstTy.getElementTypeBitWidth() < 32)
-      return failure();
-    auto shapePerCTA = triton::gpu::getShapePerCTA(dstTy);
-
-    auto newEnc = coalescedAsyncCopyMap[copyOp];
-    if (newEnc == nullptr || newEnc == srcTy.getEncoding())
       return failure();
 
     retargetCopyOperandsToEncoding(copyOp, newEnc, axisInfoAnalysis, rewriter);

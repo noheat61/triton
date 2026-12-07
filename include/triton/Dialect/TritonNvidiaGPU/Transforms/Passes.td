@@ -192,6 +192,23 @@ def TritonNvidiaGPUOptimizeTMemLayoutsPass : Pass<"triton-nvidia-optimize-tmem-l
                            "mlir::triton::TritonDialect"];
 }
 
+def TritonNvidiaGPUFuseSparsify24Pass : Pass<"triton-nvidia-fuse-sparsify-2-4", "mlir::ModuleOp"> {
+  let summary = "Select 2:4 groups with 16x2 SIMD and bitwise selects.";
+
+  let description = [{
+    Replaces an elementwise 2:4 selection (the two largest of every four
+    elements along the last dimension, by value or magnitude, as
+    tl.sparsify_2_4 computes it) on an f16 or bf16 tensor whose groups are four
+    consecutive registers of a thread with inline PTX that selects two groups
+    at a time with 16x2 compares (bf16: the sign of an fma) and LOP3/PRMT,
+    instead of one SEL per element.
+  }];
+
+  let dependentDialects = ["mlir::triton::gpu::TritonGPUDialect",
+                           "mlir::arith::ArithDialect",
+                           "mlir::triton::TritonDialect"];
+}
+
 def TritonNvidiaGPUInterleaveTMemPass : Pass<"triton-nvidia-interleave-tmem", "mlir::ModuleOp"> {
   let summary = "Interleave TMEM loads/stores.";
 

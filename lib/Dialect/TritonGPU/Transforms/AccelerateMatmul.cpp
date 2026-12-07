@@ -1,6 +1,7 @@
 #include "mlir/Analysis/SliceAnalysis.h"
 #include "mlir/IR/BuiltinAttributes.h"
 #include "mlir/IR/BuiltinTypes.h"
+#include "mlir/IR/IRMapping.h"
 #include "mlir/IR/TypeUtilities.h"
 #include "mlir/IR/Types.h"
 #include "mlir/IR/Value.h"
@@ -117,6 +118,33 @@ SmallVector<unsigned> warpsPerTileV2(DotOpInterface dotOp,
       hasChainedDot = true;
     }
   }
+  // A sparse operand selected in the kernel from loaded data (dynamic 2:4 on
+  // a loaded tile): every warp along N would repeat the selection for the
+  // same rows, and the selection, not the MMA, bounds such a loop. Put the
+  // warps along M when each still gets a 16-row tile.
+  if (auto sparse = dyn_cast<DotSparseOp>(dotOp.getOperation());
+      sparse && shape[0] >= 16 * numWarps &&
+      !triton::tools::getBoolEnv("TRITON_ABLATE_PRUNED_A_WARPS_M")) {
+    BackwardSliceOptions opts;
+    opts.omitBlockArguments = true;
+    opts.filter = [&](Operation *op) {
+      return op->getParentRegion() == sparse->getParentRegion();
+    };
+    SetVector<Operation *> aSlice;
+    (void)getBackwardSlice(sparse.getA(), &aSlice, opts);
+    bool fromLoad = llvm::any_of(aSlice, [](Operation *op) {
+      return isa<LoadOp, DescriptorLoadOp>(op);
+    });
+    bool selected = llvm::any_of(aSlice, [](Operation *op) {
+      return isa<arith::SelectOp, arith::CmpFOp>(op);
+    });
+    bool fromDot = llvm::any_of(aSlice, [](Operation *op) {
+      return isa<DotOp, DotScaledOp, DotSparseOp>(op);
+    });
+    if (fromLoad && selected && !fromDot)
+      return {(unsigned)numWarps, 1};
+  }
+
   if (hasChainedDot) {
     // Put the warps along M whenever every warp still gets a 16-row MMA tile:
     // the chain's row reductions (softmax) then stay inside a warp. Comparing M
@@ -616,6 +644,237 @@ static bool mmav2SupportsFp8Operands(int computeCapability) {
   return computeCapability == 89 || computeCapability / 10 == 12;
 }
 
+// Layout of the groups of four of a dense [..., K] tensor in `enc`, i.e. of
+// x_i in reshape(x) : [..., K/4, 2, 2] -> split -> split, or failure.
+static FailureOr<LinearLayout> groupLayout(ArrayRef<int64_t> shape,
+                                           Attribute enc) {
+  auto *iface = cast<DialectInferLayoutInterface>(&enc.getDialect());
+  SmallVector<int64_t> s4(shape.drop_back());
+  s4.append({shape.back() / 4, 2, 2});
+  SmallVector<int64_t> s3(s4.begin(), s4.end() - 1);
+  SmallVector<int64_t> s2(s3.begin(), s3.end() - 1);
+  Attribute e4, e3, e2;
+  if (failed(iface->inferReshapeOpEncoding(shape, enc, s4, e4,
+                                           /*allowReorder=*/false,
+                                           std::nullopt)) ||
+      failed(iface->inferSplitOpEncoding(e4, e3, s4, std::nullopt)) ||
+      failed(iface->inferSplitOpEncoding(e3, e2, s3, std::nullopt)))
+    return failure();
+  return toLinearLayout(s2, e2);
+}
+
+// Dynamic 2:4 on a loaded operand: the sparse operand of a dot_sparse is
+// selected in the kernel from one dense [..., K] load (e.g. tl.sparsify_2_4 of
+// a loaded tile). The kept pair of group g sits in the lane that holds group g
+// of the operand's mma layout, so the selection, and the metadata that
+// records it, are best computed in a layout where that lane already holds all
+// four elements of group g: the dot-operand layout with twice the operand's
+// kWidth. Converting the load to that layout makes it the anchor the rest of
+// the selection is laid out from; otherwise the selection is computed once in
+// the load's coalesced layout for the metadata and again, rematerialized, in
+// the operand's layout for the kept values, and the tile is read from shared
+// memory twice, unswizzled. `aMma` is the operand already converted to its
+// dot-operand layout.
+static void anchorPrunedLoad(DotSparseOp dotOp, Value aMma,
+                             PatternRewriter &b) {
+  if (triton::tools::getBoolEnv("TRITON_ABLATE_SPARSE_LOAD_ANCHOR"))
+    return;
+  auto aTy = cast<RankedTensorType>(aMma.getType());
+  auto aEnc = dyn_cast<DotOperandEncodingAttr>(aTy.getEncoding());
+  if (!aEnc)
+    return;
+  SmallVector<int64_t> denseShape(aTy.getShape());
+  denseShape.back() *= 2;
+
+  // The one dense load the operand and its metadata are computed from.
+  BackwardSliceOptions opts;
+  opts.omitBlockArguments = true;
+  opts.filter = [&](Operation *op) {
+    return op->getParentRegion() == dotOp->getParentRegion();
+  };
+  SetVector<Operation *> slice;
+  (void)getBackwardSlice(dotOp.getA(), &slice, opts);
+  (void)getBackwardSlice(dotOp.getAMeta(), &slice, opts);
+  LoadOp load;
+  for (Operation *op : slice) {
+    auto l = dyn_cast<LoadOp>(op);
+    if (!l || !isa<RankedTensorType>(l.getType()))
+      continue;
+    if (load)
+      return;
+    load = l;
+  }
+  if (!load)
+    return;
+  auto xTy = cast<RankedTensorType>(load.getType());
+  if (xTy.getShape() != ArrayRef<int64_t>(denseShape) ||
+      xTy.getElementType() != aTy.getElementType())
+    return;
+
+  // The selection keeps group g's pair where the operand layout puts
+  // elements 2g and 2g + 1; check that the wider dot-operand layout holds
+  // group g in that same place.
+  auto wideEnc =
+      DotOperandEncodingAttr::get(dotOp.getContext(), aEnc.getOpIdx(),
+                                  aEnc.getParent(), 2 * aEnc.getKWidth());
+  auto *iface = cast<DialectInferLayoutInterface>(&aEnc.getDialect());
+  SmallVector<int64_t> pairs(aTy.getShape().drop_back());
+  pairs.append({aTy.getShape().back() / 2, 2});
+  Attribute pairEnc, keptEnc;
+  if (failed(iface->inferReshapeOpEncoding(aTy.getShape(), aEnc, pairs, pairEnc,
+                                           /*allowReorder=*/false,
+                                           std::nullopt)) ||
+      failed(
+          iface->inferSplitOpEncoding(pairEnc, keptEnc, pairs, std::nullopt)))
+    return;
+  SmallVector<int64_t> groups(pairs.begin(), pairs.end() - 1);
+  FailureOr<LinearLayout> wideGroups = groupLayout(denseShape, wideEnc);
+  if (failed(wideGroups) || *wideGroups != toLinearLayout(groups, keptEnc))
+    return;
+  // As a linear layout: the load's pointers and mask take it too, and a
+  // dot-operand encoding is only meant for the values a dot reads.
+  Attribute wideLin = LinearEncodingAttr::get(
+      dotOp.getContext(), toLinearLayout(denseShape, wideEnc));
+
+  // Re-derive the layouts of the selection from the converted load: clone
+  // every op between the load and the operand or metadata with operands in
+  // the new layouts and the result layouts that follow from them. Operands
+  // from outside (constants, shift amounts) are converted in; values used
+  // outside are converted back. All or nothing.
+  Value x = load.getResult();
+  DenseSet<Value> chain = {x};
+  SmallVector<Operation *> ops;
+  for (Operation *op : slice) {
+    if (op == load.getOperation() ||
+        llvm::none_of(op->getOperands(),
+                      [&](Value v) { return chain.contains(v); }))
+      continue;
+    if (!isa<ReshapeOp, SplitOp, JoinOp, ReduceOp>(op) &&
+        !(op->hasTrait<OpTrait::Elementwise>() && op->getNumResults() == 1))
+      return;
+    if (auto reshape = dyn_cast<ReshapeOp>(op);
+        reshape && reshape.getAllowReorder())
+      return;
+    if (auto reduce = dyn_cast<ReduceOp>(op);
+        reduce && reduce.getNumOperands() != 1)
+      return;
+    ops.push_back(op);
+    for (Value r : op->getResults())
+      chain.insert(r);
+  }
+
+  // The load itself takes the wide layout: a load is a layout anchor, so
+  // RemoveLayoutConversions then lays the selection out from it rather than
+  // pushing the load's coalesced layout back through a conversion.
+  OpBuilder::InsertionGuard guard(b);
+  b.setInsertionPoint(load);
+  SmallVector<Operation *> created;
+  IRMapping loadMap;
+  for (Value v : load->getOperands()) {
+    auto ty = dyn_cast<RankedTensorType>(v.getType());
+    if (!ty)
+      continue;
+    auto cvt = ConvertLayoutOp::create(b, v.getLoc(),
+                                       ty.cloneWithEncoding(wideLin), v);
+    created.push_back(cvt);
+    loadMap.map(v, cvt);
+  }
+  Operation *wideLoad = b.clone(*load, loadMap);
+  created.push_back(wideLoad);
+  b.modifyOpInPlace(wideLoad, [&] {
+    wideLoad->getResult(0).setType(xTy.cloneWithEncoding(wideLin));
+  });
+  IRMapping map;
+  map.map(x, wideLoad->getResult(0));
+  auto undo = [&]() {
+    for (Operation *op : llvm::reverse(created))
+      b.eraseOp(op);
+  };
+  auto convertTo = [&](Value v, Attribute enc) -> Value {
+    auto ty = cast<RankedTensorType>(v.getType());
+    if (ty.getEncoding() == enc)
+      return v;
+    auto cvt =
+        ConvertLayoutOp::create(b, v.getLoc(), ty.cloneWithEncoding(enc), v);
+    created.push_back(cvt);
+    return cvt;
+  };
+  for (Operation *op : ops) {
+    b.setInsertionPoint(op);
+    // The layout of the first operand from the chain drives the op.
+    Attribute enc;
+    for (Value v : op->getOperands())
+      if (chain.contains(v)) {
+        enc = cast<RankedTensorType>(map.lookup(v).getType()).getEncoding();
+        break;
+      }
+    IRMapping opMap;
+    for (Value v : op->getOperands()) {
+      if (!isa<RankedTensorType>(v.getType()))
+        continue;
+      opMap.map(v, chain.contains(v) ? convertTo(map.lookup(v), enc)
+                                     : convertTo(v, enc));
+    }
+    auto srcTy = cast<RankedTensorType>(op->getOperand(0).getType());
+    SmallVector<Attribute> resEnc;
+    auto *iface = cast<DialectInferLayoutInterface>(&enc.getDialect());
+    Attribute r;
+    if (auto reshape = dyn_cast<ReshapeOp>(op)) {
+      if (failed(iface->inferReshapeOpEncoding(
+              srcTy.getShape(), enc, reshape.getType().getShape(), r,
+              /*allowReorder=*/false, std::nullopt)))
+        return undo();
+      resEnc.push_back(r);
+    } else if (isa<SplitOp>(op)) {
+      if (failed(iface->inferSplitOpEncoding(enc, r, srcTy.getShape(),
+                                             std::nullopt)))
+        return undo();
+      resEnc.append({r, r});
+    } else if (isa<JoinOp>(op)) {
+      if (failed(iface->inferDefaultJoinOpEncoding(enc, r, srcTy.getShape(),
+                                                   std::nullopt)))
+        return undo();
+      resEnc.push_back(r);
+    } else if (auto reduce = dyn_cast<ReduceOp>(op)) {
+      resEnc.push_back(
+          SliceEncodingAttr::get(op->getContext(), reduce.getAxis(),
+                                 cast<DistributedEncodingTrait>(enc)));
+    } else {
+      resEnc.push_back(enc);
+    }
+    Operation *clone = b.clone(*op, opMap);
+    created.push_back(clone);
+    b.modifyOpInPlace(clone, [&] {
+      for (auto [res, e] : llvm::zip(clone->getResults(), resEnc))
+        res.setType(cast<RankedTensorType>(res.getType()).cloneWithEncoding(e));
+    });
+    for (auto [o, n] : llvm::zip(op->getResults(), clone->getResults()))
+      map.map(o, n);
+  }
+
+  // Commit: uses outside the chain read the new values, converted back.
+  for (Operation *op : ops) {
+    for (Value res : op->getResults()) {
+      Value repl = map.lookup(res);
+      for (OpOperand &use : llvm::make_early_inc_range(res.getUses())) {
+        if (llvm::is_contained(ops, use.getOwner()))
+          continue;
+        b.setInsertionPoint(use.getOwner());
+        Value back =
+            ConvertLayoutOp::create(b, res.getLoc(), res.getType(), repl);
+        b.modifyOpInPlace(use.getOwner(), [&] { use.set(back); });
+      }
+    }
+  }
+  for (Operation *op : llvm::reverse(ops))
+    if (op->use_empty())
+      b.eraseOp(op);
+  if (x.use_empty())
+    b.eraseOp(load);
+  else
+    b.replaceAllUsesWith(x, ConvertLayoutOp::create(b, load.getLoc(), xTy,
+                                                    wideLoad->getResult(0)));
+}
 
 // Whether SparseBlockedToMMAv5 will take this dot: whether the target has a
 // tcgen05.mma.sp for these operands and whether this shape is one the metadata
@@ -797,6 +1056,13 @@ public:
         cast<RankedTensorType>(b.getType()).getElementTypeBitWidth();
     int minBitwidth = std::min<int>(aEltBits, bEltBits);
 
+    if (versionMajor == 2) {
+      a = convertDotOperandForMMA(a, 0, minBitwidth, mmaResult.newRetType,
+                                  rewriter);
+      anchorPrunedLoad(dotOp, a, rewriter);
+      aMeta = dotOp.getAMeta();
+    }
+
     // Convert aMeta to the mma.sp / wgmma.mma_async.sp metadata layout. It
     // duplicates across the parent MMA's N-warps, which LinearEncodingAttr
     // expresses as broadcast bases, so no dedicated encoding attribute is
@@ -840,8 +1106,6 @@ public:
           mmaResult.newAcc, /*useC=*/nullptr, aMeta, InputPrecision::IEEE,
           /*maxNumImpreciseAcc=*/1 << 30, /*isAsync=*/false);
     } else {
-      a = convertDotOperandForMMA(a, 0, minBitwidth, mmaResult.newRetType,
-                                  rewriter);
       b = convertDotOperandForMMA(b, 1, minBitwidth, mmaResult.newRetType,
                                   rewriter);
       newDot = DotSparseOp::create(rewriter, dotOp.getLoc(),

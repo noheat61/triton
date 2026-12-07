@@ -228,6 +228,12 @@ std::optional<StringRef> getAMDArch(Operation *module);
 std::optional<mlir::triton::gpu::SwizzledSharedEncodingAttr>
 getSharedEncIfAllUsersAreDotEnc(Value val, bool &incompatible);
 
+// The swizzled shared encoding of a dot operand whose mma microtile `type`'s
+// register layout has, or null if it has none.
+mlir::triton::gpu::SwizzledSharedEncodingAttr
+swizzleDotOperandLike(RankedTensorType type,
+                      mlir::triton::gpu::CGAEncodingAttr cgaLayout);
+
 // Convert \param op to use \param encoding attribute.
 // Skips operands if they're in shared encoding.
 Operation *convertDistributedOpEncoding(Attribute encoding, Operation *op);
