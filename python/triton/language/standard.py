@@ -568,3 +568,71 @@ def squeeze(x, dim: core.constexpr):
 @jit
 def unsqueeze(x, dim: core.constexpr):
     return x.reshape(x.shape[:dim] + (1, ) + x.shape[dim:])
+
+
+@jit
+def sparsify_2_4(x, by_magnitude: core.constexpr = False):
+    """
+    Prunes `x` to 2:4 structured sparsity along its last dimension and returns
+    the kept values together with the metadata :code:`tl.dot_sparse` expects,
+    so that :code:`tl.dot_sparse(*tl.sparsify_2_4(x), y)` multiplies the pruned
+    `x` by `y`.
+
+    Each run of four consecutive elements keeps its two largest elements (or
+    the two of largest absolute value if `by_magnitude`); ties go to the lower
+    index. The kept values stay in their original order.
+
+    The selection is a tournament between the two pairs of each group, and the
+    metadata nibbles are taken straight from its comparisons, which is cheaper
+    than ranking the four elements. When `x` is the result of a :code:`tl.dot`
+    on a target with mma.sp, the compiler also reorders that dot so that every
+    group of four sits in one thread.
+
+    :param x: The tensor to prune. Its last dimension must be a multiple of 16.
+    :type x: Tensor
+    :param by_magnitude: Rank the elements by absolute value instead of by value.
+    :type by_magnitude: bool
+    :return: The kept values, with the last dimension halved, and the int16
+        metadata, with the last dimension divided by 16.
+    """
+    N: core.constexpr = x.shape[-1]
+    core.static_assert(N % 16 == 0, "sparsify_2_4 needs a last dimension that is a multiple of 16")
+    # Group 4g + i of the last dimension is x_i of group g.
+    ev, od = core.split(core.reshape(x, x.shape[:-1] + [N // 4, 2, 2]))
+    x0, x2 = core.split(ev)
+    x1, x3 = core.split(od)
+    # The winner of each pair is kept unless the other pair holds both of the
+    # top two: that happens when the loser of one pair beats the winner of the
+    # other (ties to the lower index, so pair 01 wins with >= and pair 23 with >).
+    if by_magnitude:
+        k0 = math.abs(x0)
+        k1 = math.abs(x1)
+        k2 = math.abs(x2)
+        k3 = math.abs(x3)
+        h01 = k1 > k0
+        h23 = k3 > k2
+        both01 = core.minimum(k0, k1) >= core.maximum(k2, k3)
+        both23 = core.minimum(k2, k3) > core.maximum(k0, k1)
+        w01 = core.where(h01, x1, x0)
+        w23 = core.where(h23, x3, x2)
+    else:
+        # The pair winners double as the values kept; selecting them with
+        # maximum rather than where saves instructions (~4% at D=128 attention).
+        h01 = x1 > x0
+        h23 = x3 > x2
+        w01 = core.maximum(x0, x1)
+        w23 = core.maximum(x2, x3)
+        both01 = core.minimum(x0, x1) >= w23
+        both23 = core.minimum(x2, x3) > w01
+    v0 = core.where(both01, x0, core.where(both23, x2, w01))
+    v1 = core.where(both01, x1, core.where(both23, x3, w23))
+    vals = core.reshape(core.join(v0, v1), x.shape[:-1] + [N // 2])
+    # Nibble i0 | i1 << 2 of the kept indices i0 < i1: {0, 1} -> 4, {2, 3} -> 14,
+    # otherwise i0 = h01 and i1 = 2 + h23.
+    nib = core.where(both01, 4, core.where(both23, 14, 8 + h01.to(core.int32) + 4 * h23.to(core.int32)))
+    # Four neighbouring nibbles per int16, group 4q + j at bits 4j.
+    ne, no = core.split(core.reshape(nib, x.shape[:-1] + [N // 16, 2, 2]))
+    n0, n2 = core.split(ne)
+    n1, n3 = core.split(no)
+    meta = (n0 | (n1 << 4) | (n2 << 8) | (n3 << 12)).to(core.int16)
+    return vals, meta

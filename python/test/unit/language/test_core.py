@@ -7428,9 +7428,46 @@ def _top2_of_4(s, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr):
     return tl.reshape(tl.join(v0, v1), (BLOCK_M, BLOCK_N // 2)), meta
 
 
+@pytest.mark.parametrize("shape", [(16, 16), (64, 128), (2, 8, 64)])
+@pytest.mark.parametrize("by_magnitude", [False, True])
+def test_sparsify_2_4(shape, by_magnitude, device):
+    """tl.sparsify_2_4 keeps the top two of every four along the last dimension, ties
+    to the lower index, and packs the indices the way tl.dot_sparse reads them."""
+    rs = RandomState(17)
+    # Small integers, so most groups have ties.
+    x = torch.tensor(rs.randint(-3, 4, size=shape), device=device, dtype=torch.float32)
+    numel = x.numel()
+    vals = torch.empty(numel // 2, device=device, dtype=torch.float32)
+    meta = torch.empty(numel // 16, device=device, dtype=torch.int16)
+
+    @triton.jit
+    def kernel(x_ptr, v_ptr, m_ptr, SHAPE: tl.constexpr, BY_MAGNITUDE: tl.constexpr):
+        NUMEL: tl.constexpr = SHAPE[0] * SHAPE[1] * SHAPE[2]
+        x = tl.reshape(tl.load(x_ptr + tl.arange(0, NUMEL)), SHAPE)
+        v, m = tl.sparsify_2_4(x, BY_MAGNITUDE)
+        tl.store(v_ptr + tl.arange(0, NUMEL // 2), tl.reshape(v, [NUMEL // 2]))
+        tl.store(m_ptr + tl.arange(0, NUMEL // 16), tl.reshape(m, [NUMEL // 16]))
+
+    shape3 = (1, ) * (3 - len(shape)) + shape
+    kernel[(1, )](x, vals, meta, SHAPE=shape3, BY_MAGNITUDE=by_magnitude)
+
+    g = x.reshape(-1, 4)
+    key = g.abs() if by_magnitude else g
+    idx = torch.arange(4, device=device)
+    beats = (key[:, None, :] > key[:, :, None]) | ((key[:, None, :] == key[:, :, None]) & (idx[None, :] < idx[:, None]))
+    keep = beats.sum(-1) < 2
+    assert bool((keep.sum(-1) == 2).all())
+    torch.testing.assert_close(vals.view(-1, 2), g[keep].view(-1, 2), atol=0, rtol=0)
+    kept_idx = idx.expand_as(g)[keep].view(-1, 2)
+    nib = kept_idx[:, 0] | (kept_idx[:, 1] << 2)
+    ref_meta = (nib.view(-1, 4) << (4 * idx)).sum(-1)
+    assert torch.equal(meta.to(torch.int64) & 0xFFFF, ref_meta)
+
+
 @pytest.mark.parametrize("BLOCK_N", [32, 64, 128])
 @pytest.mark.parametrize("trans_k", [False, True])
-def test_dot_sparse_dynamic_groups(BLOCK_N, trans_k, device):
+@pytest.mark.parametrize("library", [False, True])
+def test_dot_sparse_dynamic_groups(BLOCK_N, trans_k, library, device):
     """Dynamic 2:4: cut each row of a dot result into groups of four, keep the top two
     and multiply them by V with dot_sparse, as sparse attention does.
 
@@ -7454,7 +7491,7 @@ def test_dot_sparse_dynamic_groups(BLOCK_N, trans_k, device):
 
     @triton.jit
     def kernel(q_ptr, k_ptr, v_ptr, o_ptr, N, D: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
-               TRANS_K: tl.constexpr):
+               TRANS_K: tl.constexpr, LIBRARY: tl.constexpr):
         offs_m = tl.arange(0, BLOCK_M)
         offs_n = tl.arange(0, BLOCK_N)
         offs_d = tl.arange(0, D)
@@ -7466,12 +7503,16 @@ def test_dot_sparse_dynamic_groups(BLOCK_N, trans_k, device):
             else:
                 kt = tl.load(k_ptr + (start + offs_n)[None, :] * D + offs_d[:, None])
             s = tl.dot(q, kt)
-            p, meta = _top2_of_4(s, BLOCK_M, BLOCK_N)
+            if LIBRARY:
+                p, meta = tl.sparsify_2_4(s)
+            else:
+                p, meta = _top2_of_4(s, BLOCK_M, BLOCK_N)
             v = tl.load(v_ptr + (start + offs_n)[:, None] * D + offs_d[None, :])
             acc = tl.dot_sparse(p.to(tl.float16), v, meta, acc)
         tl.store(o_ptr + offs_m[:, None] * D + offs_d[None, :], acc)
 
-    compiled = kernel[(1, )](q, k, v, out, N, D=D, BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, TRANS_K=trans_k, num_warps=4)
+    compiled = kernel[(1, )](q, k, v, out, N, D=D, BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, TRANS_K=trans_k,
+                           LIBRARY=library, num_warps=4)
 
     s = (q.double() @ k.double().T).view(M, N // 4, 4)
     # Rank with ties to the lower index, as _top2_of_4 does.

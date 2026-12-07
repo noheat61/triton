@@ -53,6 +53,10 @@ inline const std::set<std::string> CACHE_INVALIDATING_ENV_VARS = {
     "TRITON_PARTITION_SCHEDULING_ENABLE_DUMP_DOT",
     "TRITON_PARTITION_SCHEDULING_DUMP_DATA_ONLY",
     "TRITON_PARTITION_SCHEDULING_DUMP_LOOP_ONLY",
+    // Ablation switches for the DFSS compiler changes (measurement only).
+    "TRITON_ABLATE_SPARSE_META_REDUCE",
+    "TRITON_ABLATE_CHAINED_DOT_TRANS",
+    "TRITON_ABLATE_CHAINED_DOT_WIDE",
     // clang-format on
 };
 

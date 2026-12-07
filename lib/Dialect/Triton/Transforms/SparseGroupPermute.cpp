@@ -6,6 +6,7 @@
 #include "mlir/Pass/Pass.h"
 #include "triton/Dialect/Triton/IR/Dialect.h"
 #include "triton/Dialect/Triton/Transforms/Passes.h"
+#include "triton/Tools/Sys/GetEnv.h"
 #include "llvm/Support/Debug.h"
 
 namespace mlir::triton {
@@ -308,7 +309,8 @@ public:
 
     // Only kernels whose scores were permuted have their groups of four
     // metadata nibbles spread over four lanes.
-    if (candidates.empty())
+    if (candidates.empty() ||
+        triton::tools::getBoolEnv("TRITON_ABLATE_SPARSE_META_REDUCE"))
       return;
     getOperation()->walk([&](DotSparseOp dot) {
       OpBuilder b(dot);

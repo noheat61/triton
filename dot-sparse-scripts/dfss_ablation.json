@@ -1,0 +1,4930 @@
+[
+ {
+  "table": "compiler",
+  "row": "none",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.4712408092515221,
+   1.505063029669099,
+   1.5164970148594008,
+   1.4425713161451628,
+   1.4626004291030597,
+   1.4459652563311018,
+   1.4991880422931607
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4712408092515221
+ },
+ {
+  "table": "compiler",
+  "row": "none",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   1.9122628094973388,
+   1.9221228645482193,
+   1.9251105233475014,
+   1.9198021451267628,
+   1.9211653448917247,
+   1.9164823878694464,
+   1.9252887997058554
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.9211653448917247
+ },
+ {
+  "table": "compiler",
+  "row": "none",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   4.104584447542826,
+   4.11845866839091,
+   4.115609574317932,
+   4.113083720207214,
+   4.10152956644694,
+   4.112093806266785,
+   4.11286183198293
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.11286183198293
+ },
+ {
+  "table": "compiler",
+  "row": "none",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   5.512581470164847,
+   5.4953940472704295,
+   5.501995624379909,
+   5.496875570175495,
+   5.4930628106949175,
+   5.494566156509075,
+   5.50031796922075
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 5.496875570175495
+ },
+ {
+  "table": "compiler",
+  "row": "+ group-permute pass (TTIR)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.476477814933001,
+   1.50885014168851,
+   1.4465706542006924,
+   1.4369907851489085,
+   1.4945895003861394,
+   1.4880682428677876,
+   1.5074075124796154
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4880682428677876
+ },
+ {
+  "table": "compiler",
+  "row": "+ group-permute pass (TTIR)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   3.2785483797391257,
+   3.2827615868555355,
+   3.270996424886915,
+   3.2734333815639967,
+   3.2737415359444815,
+   3.275270945405307,
+   3.2672853933440313
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.2737415359444815
+ },
+ {
+  "table": "compiler",
+  "row": "+ group-permute pass (TTIR)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   4.116257556279501,
+   4.10697386264801,
+   4.115267197291057,
+   4.115882658958435,
+   4.112638378143311,
+   4.108680454889933,
+   4.104959917068482
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.112638378143311
+ },
+ {
+  "table": "compiler",
+  "row": "+ group-permute pass (TTIR)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   12.613259662281383,
+   12.683357108723033,
+   12.6948073127053,
+   12.682891542261297,
+   12.695784742181951,
+   12.683217438784512,
+   12.69396937977184
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 12.683357108723033
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps through trans (C0)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.4740184511129673,
+   1.4728591017803903,
+   1.4950833815639302,
+   1.4485727658792704,
+   1.4909439838233114,
+   1.4927103827397028,
+   1.4947949179217346
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4909439838233114
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps through trans (C0)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   1.2235740686285084,
+   1.221909107433425,
+   1.2213777550335587,
+   1.2221297572056453,
+   1.222271769411034,
+   1.2197322878344306,
+   1.2225559883647494
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.2221297572056453
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps through trans (C0)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   4.1142442464828495,
+   4.1078943332036335,
+   4.099191506703694,
+   4.079991420110066,
+   4.11168421904246,
+   4.111854887008667,
+   4.094327521324158
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.1078943332036335
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps through trans (C0)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   10.471305847167969,
+   10.574060330024132,
+   10.584497084984413,
+   10.57453280228835,
+   10.573863432957577,
+   10.574414766751802,
+   10.53558034163255
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 10.574060330024132
+ },
+ {
+  "table": "compiler",
+  "row": "+ metadata packing -> reduction",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.4905514597892762,
+   1.450130282329912,
+   1.4822129514710656,
+   1.432911605394187,
+   1.5056357868647172,
+   1.4267208066760984,
+   1.4878454432528243
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4822129514710656
+ },
+ {
+  "table": "compiler",
+  "row": "+ metadata packing -> reduction",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   1.1686330840394303,
+   1.1700482336031337,
+   1.1670417560113442,
+   1.1689812769025765,
+   1.166764778059882,
+   1.168909428892909,
+   1.1696605928738912
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.168909428892909
+ },
+ {
+  "table": "compiler",
+  "row": "+ metadata packing -> reduction",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   4.067714183056941,
+   4.08212476571401,
+   4.097109444936117,
+   4.096802242596945,
+   4.079246622617127,
+   4.07992262840271,
+   4.098184625307719
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.08212476571401
+ },
+ {
+  "table": "compiler",
+  "row": "+ metadata packing -> reduction",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   5.597651554190594,
+   5.618443115897801,
+   5.630795893461808,
+   5.632311022799948,
+   5.616639292758444,
+   5.619667488595714,
+   5.636429900708406
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 5.619667488595714
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps M >= 16*warps (C2)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.4639671800517235,
+   1.4912279593844373,
+   1.4523444044387948,
+   1.4615690809185222,
+   1.4591474920256524,
+   1.4754326042921646,
+   1.4257898482225708
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4615690809185222
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps M >= 16*warps (C2)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   1.163325647379728,
+   1.1700925585385915,
+   1.1733241121511202,
+   1.170252675178067,
+   1.16884425342483,
+   1.1721963286399841,
+   1.1700469215444271
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.1700925585385915
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps M >= 16*warps (C2)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   2.8058968869651237,
+   2.829299043726038,
+   2.819223712991785,
+   2.818907266781654,
+   2.817823218136299,
+   2.8279720265188333,
+   2.8197926062124745
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 2.819223712991785
+ },
+ {
+  "table": "compiler",
+  "row": "+ chained-dot warps M >= 16*warps (C2)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   2.455675858717698,
+   2.4790234753255094,
+   2.4825287686453925,
+   2.494019964006212,
+   2.468147137429979,
+   2.4788969125640525,
+   2.4708778275383843
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 2.4788969125640525
+ },
+ {
+  "table": "compiler",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.5061552025314071,
+   1.4756273738408492,
+   1.5105475982030232,
+   1.4819012880325317,
+   1.4723107009871392,
+   1.4521782588558036,
+   1.4370571028473031
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4756273738408492
+ },
+ {
+  "table": "compiler",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   1.9220100884084348,
+   1.922076145807902,
+   1.9216778995814148,
+   1.9278411677590124,
+   1.9275567255638264,
+   1.9147954632382873,
+   1.9273475386478283
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.922076145807902
+ },
+ {
+  "table": "compiler",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   2.830285522672865,
+   2.8301211639686867,
+   2.8387901666687756,
+   2.838439031883522,
+   2.8371246626347673,
+   2.826859524220596,
+   2.8406391438142755
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 2.8371246626347673
+ },
+ {
+  "table": "compiler",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   4.39189945187485,
+   4.385612253557172,
+   4.3893843366388685,
+   4.390947894046181,
+   4.394648685789945,
+   4.3791091483935976,
+   4.388558521605375
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.3893843366388685
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.4825110465538602,
+   1.4643719634439192,
+   1.50887296806302,
+   1.5132274398016274,
+   1.4800419293600937,
+   1.477728247642517,
+   1.5028468910445514
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4825110465538602
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   2.309702024961773,
+   2.3139349450456335,
+   2.32039445073981,
+   2.3180338533301104,
+   2.3197630821390356,
+   2.310682894054212,
+   2.312333555931741
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 2.3139349450456335
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   2.830473457894674,
+   2.8302728806012944,
+   2.838589970658465,
+   2.83869226479236,
+   2.8384900004775435,
+   2.827289354654006,
+   2.844798417738926
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 2.8384900004775435
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   5.48136225152523,
+   5.478987602477378,
+   5.4978124233002355,
+   5.497834256354799,
+   5.499031858241304,
+   5.465458403242395,
+   5.509837647701832
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 5.4978124233002355
+ },
+ {
+  "table": "compiler",
+  "row": "all - metadata packing -> reduction",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.4314210956746882,
+   1.4971232907525425,
+   1.4781218329046526,
+   1.4900848643254425,
+   1.4556877679913958,
+   1.4254867612806141,
+   1.4430503158246057
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.4556877679913958
+ },
+ {
+  "table": "compiler",
+  "row": "all - metadata packing -> reduction",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   1.2251946810219023,
+   1.2331871332393751,
+   1.2302477491313013,
+   1.2283373615807958,
+   1.2286305361780627,
+   1.2278042554855346,
+   1.232684165855934
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.2286305361780627
+ },
+ {
+  "table": "compiler",
+  "row": "all - metadata packing -> reduction",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   2.82950171717891,
+   2.829109812960213,
+   2.8299485735776946,
+   2.8291726259537686,
+   2.829046602602358,
+   2.8275421960854237,
+   2.8277950375168412
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 2.829109812960213
+ },
+ {
+  "table": "compiler",
+  "row": "all - metadata packing -> reduction",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   3.0316251005445207,
+   3.031398191080465,
+   3.0268770193124745,
+   3.024377253148463,
+   3.0334071400877716,
+   3.0290717304526984,
+   3.0318503503675585
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.031398191080465
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   1.4009087722104294,
+   1.4094429025144288,
+   1.4093781673818602,
+   1.409698913494746,
+   1.4145289883577734,
+   1.4140817261103429,
+   1.4116800198877664
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.409698913494746
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    64
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   1.161340537908915,
+   1.175586815594005,
+   1.1709991314926662,
+   1.1680539286376646,
+   1.174237385794923,
+   1.1708374463471791,
+   1.1682740657921606
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 1.1708374463471791
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": false
+  },
+  "ms_rounds": [
+   4.069576974774971,
+   4.110642623901367,
+   4.11079675356547,
+   4.08681812286377,
+   4.112792992591858,
+   4.110404229164123,
+   4.0993450800577795
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.110404229164123
+ },
+ {
+  "table": "compiler",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "flash",
+   "shape": [
+    8,
+    4096,
+    128
+   ],
+   "sparse": true
+  },
+  "ms_rounds": [
+   5.597361429877903,
+   5.660512786441379,
+   5.658891252849413,
+   5.6337587418763535,
+   5.653748864712923,
+   5.65372659849084,
+   5.637743234634399
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 5.65372659849084
+ },
+ {
+  "table": "kernel",
+  "row": "naive (rank selection)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 0
+   }
+  },
+  "ms_rounds": [
+   4.251724693010438,
+   4.276962942547268,
+   4.29901745584276,
+   4.352455121499521,
+   4.2978461522322435,
+   4.344149351119995,
+   4.263746394051446
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.2978461522322435
+ },
+ {
+  "table": "kernel",
+  "row": "+ tl.sparsify_2_4 (K5)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2
+   }
+  },
+  "ms_rounds": [
+   3.9201483120993963,
+   3.9513396800510465,
+   3.9586848943464217,
+   3.959014719532382,
+   3.9661997633595623,
+   3.9615421948894376,
+   3.964382956104894
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.959014719532382
+ },
+ {
+  "table": "kernel",
+  "row": "+ GQA launch order (K3)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   3.7574656119713414,
+   3.830752519460825,
+   3.809484778917753,
+   3.8123204928178054,
+   3.812840381035438,
+   3.804837439610408,
+   3.833056040108204
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.8123204928178054
+ },
+ {
+  "table": "kernel",
+  "row": "+ late scale (K4)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   3.7169023029731982,
+   3.757776018232107,
+   3.762543510645628,
+   3.7752799689769745,
+   3.7765759713947773,
+   3.7764640003442764,
+   3.764696605388935
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.764696605388935
+ },
+ {
+  "table": "kernel",
+  "row": "+ K/V mask on diagonal only (not kept)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   3.682318105842128,
+   3.7363081711989183,
+   3.7288718260251557,
+   3.7293764407818135,
+   3.736701991007878,
+   3.728461529269363,
+   3.72830516741826
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.7288718260251557
+ },
+ {
+  "table": "kernel",
+  "row": "hand tournament instead of sparsify_2_4",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 1,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   3.7365604891921533,
+   3.833698478111854,
+   3.8185760006308556,
+   3.811696033924818,
+   3.8222399689257145,
+   3.823376014828682,
+   3.8233167024759145
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.8222399689257145
+ },
+ {
+  "table": "kernel",
+  "row": "dfss_llm_prefill.py (hand-tuned, K1-K5)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   3.783585442029513,
+   3.8542235121130943,
+   3.844960030168295,
+   3.8469440042972565,
+   3.865810821926783,
+   3.8668800070881844,
+   3.8398880511522293
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.8469440042972565
+ },
+ {
+  "table": "kernel",
+  "row": "dense naive",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive"
+   }
+  },
+  "ms_rounds": [
+   4.753060241915145,
+   4.825678137632517,
+   4.8269187945585985,
+   4.839876926862276,
+   4.84554829964271,
+   4.841117565448467,
+   4.834638778979961
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.834638778979961
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   4.682049751281738,
+   4.769810676574707,
+   4.786465833771904,
+   4.776109245588195,
+   4.779200014078392,
+   4.791180052847232,
+   4.785557737890279
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.779200014078392
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   4.633408634750931,
+   4.711746357105397,
+   4.728078500279841,
+   4.738337174901423,
+   4.732329062695773,
+   4.738199719676265,
+   4.725418700112237
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.728078500279841
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4 + diag mask",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   4.606733963706277,
+   4.674085979108457,
+   4.690830266034162,
+   4.690014229880439,
+   4.695115804672241,
+   4.6919680524755405,
+   4.687985791100396
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.690014229880439
+ },
+ {
+  "table": "kernel",
+  "row": "dense dfss_llm_prefill.py",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   4.717093891567654,
+   4.7890741690149845,
+   4.8082016459051165,
+   4.80509097621126,
+   4.799043655395508,
+   4.809592714849508,
+   4.800550667744763
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.800550667744763
+ },
+ {
+  "table": "kernel",
+  "row": "naive (rank selection)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 0
+   }
+  },
+  "ms_rounds": [
+   7.000352822817289,
+   7.095861899225335,
+   7.1178239897677775,
+   7.141941045459948,
+   7.108634948730469,
+   7.125342306337859,
+   7.122431152745297
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.1178239897677775
+ },
+ {
+  "table": "kernel",
+  "row": "+ tl.sparsify_2_4 (K5)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2
+   }
+  },
+  "ms_rounds": [
+   6.804846788064028,
+   6.905278377043895,
+   6.92986610061244,
+   6.935363342887477,
+   6.940213868492528,
+   6.921323763696771,
+   6.938004192553069
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.92986610061244
+ },
+ {
+  "table": "kernel",
+  "row": "+ GQA launch order (K3)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   6.582937562465668,
+   6.702132506248279,
+   6.7083815550192805,
+   6.721588574923002,
+   6.729964366325965,
+   6.708749098655505,
+   6.715917110443115
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.708749098655505
+ },
+ {
+  "table": "kernel",
+  "row": "+ late scale (K4)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   6.352481512796311,
+   6.4609889518923875,
+   6.472803883436249,
+   6.475726057843464,
+   6.475576191413693,
+   6.467658926800984,
+   6.4760007625672875
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.472803883436249
+ },
+ {
+  "table": "kernel",
+  "row": "+ K/V mask on diagonal only (not kept)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   6.547634351253509,
+   6.676479983329773,
+   6.690054575602214,
+   6.688767971136631,
+   6.688584193205222,
+   6.692121589183808,
+   6.69043197631836
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.688767971136631
+ },
+ {
+  "table": "kernel",
+  "row": "hand tournament instead of sparsify_2_4",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 1,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   6.52340370271264,
+   6.634803211688995,
+   6.64739842414856,
+   6.653747236728668,
+   6.653056013584137,
+   6.651059210300446,
+   6.650470423698425
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.650470423698425
+ },
+ {
+  "table": "kernel",
+  "row": "dfss_llm_prefill.py (hand-tuned, K1-K5)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   6.408991232150939,
+   6.528588008880615,
+   6.547123205661774,
+   6.543744039535523,
+   6.541187135184684,
+   6.549903637025414,
+   6.543308818340302
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.543308818340302
+ },
+ {
+  "table": "kernel",
+  "row": "dense naive",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive"
+   }
+  },
+  "ms_rounds": [
+   8.14387205875281,
+   8.258526980876923,
+   8.292991995811462,
+   8.288096010684967,
+   8.297280013561249,
+   8.29916799068451,
+   8.276160061359406
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 8.288096010684967
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   7.765840489523751,
+   7.880281406290391,
+   7.903472900390625,
+   7.909647072062773,
+   7.9088639792274025,
+   7.910700223025153,
+   7.903201832490809
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.903472900390625
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   7.732136276790074,
+   7.861247076707728,
+   7.887781676124124,
+   7.891516264747171,
+   7.876969407586491,
+   7.8921186222749595,
+   7.884498820585363
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.884498820585363
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4 + diag mask",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   7.802759535172406,
+   7.919947259566364,
+   7.954883715685676,
+   7.939824931761798,
+   7.940607056898229,
+   7.9407585648929375,
+   7.947083304910099
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.940607056898229
+ },
+ {
+  "table": "kernel",
+  "row": "dense dfss_llm_prefill.py",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   8.060897046869451,
+   8.179991288618607,
+   8.195071971777713,
+   8.209594119678844,
+   8.197244037281383,
+   8.207204847624809,
+   8.209842335094105
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 8.197244037281383
+ },
+ {
+  "table": "kernel",
+  "row": "naive (rank selection)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 0
+   }
+  },
+  "ms_rounds": [
+   71.4647045135498,
+   71.33721542358398,
+   71.10553550720215,
+   71.2545280456543,
+   71.44345474243164,
+   71.23865509033203,
+   71.34105491638184
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 71.33721542358398
+ },
+ {
+  "table": "kernel",
+  "row": "+ tl.sparsify_2_4 (K5)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2
+   }
+  },
+  "ms_rounds": [
+   66.2607364654541,
+   66.7507209777832,
+   66.82777786254883,
+   66.72256088256836,
+   66.91046333312988,
+   66.95961570739746,
+   66.89203262329102
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 66.82777786254883
+ },
+ {
+  "table": "kernel",
+  "row": "+ GQA launch order (K3)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   60.924927711486816,
+   61.63532829284668,
+   62.02291202545166,
+   61.90028667449951,
+   61.783552169799805,
+   61.908223152160645,
+   61.86240100860596
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 61.86240100860596
+ },
+ {
+  "table": "kernel",
+  "row": "+ late scale (K4)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   60.32076930999756,
+   60.74444770812988,
+   60.927743911743164,
+   61.16454315185547,
+   60.94028854370117,
+   61.11334419250488,
+   60.941823959350586
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 60.94028854370117
+ },
+ {
+  "table": "kernel",
+  "row": "+ K/V mask on diagonal only (not kept)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   60.05734348297119,
+   60.53171253204346,
+   60.54144096374512,
+   60.596479415893555,
+   60.696831703186035,
+   60.68505573272705,
+   60.53068828582764
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 60.54144096374512
+ },
+ {
+  "table": "kernel",
+  "row": "hand tournament instead of sparsify_2_4",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 1,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   61.0895357131958,
+   61.63865566253662,
+   61.775360107421875,
+   61.868032455444336,
+   61.88287925720215,
+   61.72492790222168,
+   61.893375396728516
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 61.775360107421875
+ },
+ {
+  "table": "kernel",
+  "row": "dfss_llm_prefill.py (hand-tuned, K1-K5)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   61.72032070159912,
+   62.2804479598999,
+   62.39795207977295,
+   62.35263919830322,
+   62.34316825866699,
+   62.352383613586426,
+   62.358527183532715
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 62.352383613586426
+ },
+ {
+  "table": "kernel",
+  "row": "dense naive",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive"
+   }
+  },
+  "ms_rounds": [
+   78.82035319010417,
+   79.25282033284505,
+   79.63204447428386,
+   79.64126078287761,
+   79.72488657633464,
+   79.7829106648763,
+   79.6061019897461
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 79.63204447428386
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   76.01868693033855,
+   76.3313496907552,
+   76.66073862711589,
+   76.52522532145183,
+   76.52454376220703,
+   76.54229227701823,
+   76.57233174641927
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 76.52522532145183
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   75.07114919026692,
+   75.56607818603516,
+   75.59953308105469,
+   75.57085673014323,
+   75.59953053792317,
+   75.60533396402995,
+   75.60704040527344
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 75.59953053792317
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4 + diag mask",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   74.69772847493489,
+   75.26809438069661,
+   75.0568110148112,
+   75.16125742594402,
+   75.08650716145833,
+   75.06193033854167,
+   75.29642486572266
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 75.08650716145833
+ },
+ {
+  "table": "kernel",
+  "row": "dense dfss_llm_prefill.py",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   76.43238576253255,
+   77.22393544514973,
+   76.98807525634766,
+   76.98841603597005,
+   76.95462290445964,
+   76.95121002197266,
+   76.9976323445638
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 76.98807525634766
+ },
+ {
+  "table": "kernel",
+  "row": "naive (rank selection)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 0
+   }
+  },
+  "ms_rounds": [
+   118.67494201660156,
+   120.14950561523438,
+   120.01536178588867,
+   120.08294677734375,
+   120.76287841796875,
+   120.4060173034668,
+   119.8315544128418
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 120.08294677734375
+ },
+ {
+  "table": "kernel",
+  "row": "+ tl.sparsify_2_4 (K5)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2
+   }
+  },
+  "ms_rounds": [
+   116.00640106201172,
+   116.70374298095703,
+   116.57676696777344,
+   116.69453048706055,
+   117.20703887939453,
+   117.0805778503418,
+   116.57984161376953
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 116.69453048706055
+ },
+ {
+  "table": "kernel",
+  "row": "+ GQA launch order (K3)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   107.15033340454102,
+   107.97772979736328,
+   107.55891418457031,
+   107.8466567993164,
+   108.43289566040039,
+   107.55379104614258,
+   107.7606430053711
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 107.7606430053711
+ },
+ {
+  "table": "kernel",
+  "row": "+ late scale (K4)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   102.96678161621094,
+   103.57606506347656,
+   103.27910614013672,
+   103.57708740234375,
+   103.90118408203125,
+   103.17772674560547,
+   103.26425552368164
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 103.27910614013672
+ },
+ {
+  "table": "kernel",
+  "row": "+ K/V mask on diagonal only (not kept)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   106.2000617980957,
+   106.91942596435547,
+   106.72793960571289,
+   106.53184127807617,
+   106.97164916992188,
+   106.72434997558594,
+   106.33216094970703
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 106.72434997558594
+ },
+ {
+  "table": "kernel",
+  "row": "hand tournament instead of sparsify_2_4",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 1,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   105.4909439086914,
+   106.27123260498047,
+   105.97375869750977,
+   106.09407806396484,
+   106.67520141601562,
+   106.23999786376953,
+   105.93075180053711
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 106.09407806396484
+ },
+ {
+  "table": "kernel",
+  "row": "dfss_llm_prefill.py (hand-tuned, K1-K5)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   103.34566497802734,
+   104.20479965209961,
+   104.16691207885742,
+   104.22886657714844,
+   104.64307022094727,
+   104.07117080688477,
+   104.14438247680664
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 104.16691207885742
+ },
+ {
+  "table": "kernel",
+  "row": "dense naive",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive"
+   }
+  },
+  "ms_rounds": [
+   137.08800506591797,
+   138.04595184326172,
+   138.49292755126953,
+   138.26611328125,
+   138.19084930419922,
+   138.2814712524414,
+   138.46784210205078
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 138.26611328125
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true
+   }
+  },
+  "ms_rounds": [
+   125.19884872436523,
+   126.15731048583984,
+   125.86598205566406,
+   126.64985656738281,
+   126.4609260559082,
+   126.64115142822266,
+   126.46912002563477
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 126.4609260559082
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   124.62643051147461,
+   125.72569274902344,
+   125.16659164428711,
+   125.93664169311523,
+   125.7973747253418,
+   126.0682258605957,
+   125.92844772338867
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 125.7973747253418
+ },
+ {
+  "table": "kernel",
+  "row": "dense + K3 + K4 + diag mask",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "grouped": true,
+    "late": true,
+    "kvmask": false
+   }
+  },
+  "ms_rounds": [
+   126.0052490234375,
+   127.00723266601562,
+   126.80499267578125,
+   127.29497528076172,
+   127.15571212768555,
+   127.23199844360352,
+   127.14803314208984
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 127.14803314208984
+ },
+ {
+  "table": "kernel",
+  "row": "dense dfss_llm_prefill.py",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "opt"
+   }
+  },
+  "ms_rounds": [
+   129.87852478027344,
+   130.90662384033203,
+   131.41248321533203,
+   131.27269744873047,
+   131.38842010498047,
+   131.44268798828125,
+   131.31775665283203
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 131.31775665283203
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   4.709451860851711,
+   4.751688462383342,
+   4.762295614998296,
+   4.769907384548548,
+   4.7654449354927495,
+   4.765947251949671,
+   4.7651936962919414
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.7651936962919414
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   3.7775197689349835,
+   3.827255127980159,
+   3.8380000181496143,
+   3.8370855331420897,
+   3.847735140873836,
+   3.8440487164717454,
+   3.835744019597769
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.8370855331420897
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   7.827124693814446,
+   7.911051649035829,
+   7.933921898112578,
+   7.936806808818471,
+   7.937612634716612,
+   7.920981363816694,
+   7.92777698690241
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.92777698690241
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   6.44515510884727,
+   6.50321843624115,
+   6.522495186328888,
+   6.529817593097687,
+   6.521062421798706,
+   6.5210879921913145,
+   6.524518442153931
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.5210879921913145
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   75.29779307047527,
+   76.08285776774089,
+   76.189697265625,
+   76.14190928141277,
+   76.19788869222005,
+   76.11562601725261,
+   76.2241694132487
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 76.14190928141277
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   60.819711685180664,
+   61.42003154754639,
+   61.529343605041504,
+   61.62099266052246,
+   61.54035186767578,
+   61.68089580535889,
+   61.662208557128906
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 61.54035186767578
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   124.95001602172852,
+   125.78355407714844,
+   126.03033447265625,
+   126.24383926391602,
+   126.33958435058594,
+   126.30323028564453,
+   126.28377532958984
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 126.24383926391602
+ },
+ {
+  "table": "causal-loo",
+  "row": "all",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   102.56025314331055,
+   103.10246276855469,
+   103.44908905029297,
+   103.6042251586914,
+   103.51769638061523,
+   103.4777603149414,
+   103.6042251586914
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 103.4777603149414
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   4.947215654412094,
+   4.755748612540109,
+   4.86257891752282,
+   4.921910458422722,
+   4.803104725289852,
+   4.827052418066531,
+   4.773992441138443
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.827052418066531
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   6.030359800471816,
+   6.030452381480824,
+   6.071414293244827,
+   6.062556255695432,
+   6.082536220550537,
+   6.082440919654314,
+   6.050722869959745
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 6.062556255695432
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   7.793302634183099,
+   7.79568094365737,
+   7.891064503613641,
+   7.872692767311545,
+   7.879860723719878,
+   7.871939813389497,
+   7.815618851605584
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.871939813389497
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   10.706862182617188,
+   10.747699012756348,
+   10.791853981018066,
+   10.79103343963623,
+   10.758553733825684,
+   10.757447814941406,
+   10.717593650817872
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 10.757447814941406
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   75.33568064371745,
+   75.19539388020833,
+   75.68076833089192,
+   75.87464396158855,
+   75.67394256591797,
+   75.61591339111328,
+   75.62990824381511
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 75.62990824381511
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   97.09328969319661,
+   96.90999348958333,
+   97.51654307047527,
+   97.9578857421875,
+   97.5267817179362,
+   97.49879455566406,
+   97.5076675415039
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 97.5076675415039
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   125.36627197265625,
+   125.14355087280273,
+   125.63455963134766,
+   125.69343948364258,
+   126.13529586791992,
+   125.67602920532227,
+   125.2597770690918
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 125.63455963134766
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - group-permute pass (TTIR)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   169.2426300048828,
+   168.92620849609375,
+   169.7085418701172,
+   169.79251098632812,
+   170.40179443359375,
+   169.1873321533203,
+   169.68397521972656
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 169.68397521972656
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   4.782163532412782,
+   4.6682853191456894,
+   4.799926212855747,
+   4.884654248014409,
+   4.679491266912343,
+   4.776813701707489,
+   4.70087893465732
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.776813701707489
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   8.377248108386993,
+   8.366112023591995,
+   8.422015190124512,
+   8.420063942670822,
+   8.398080050945282,
+   8.392031073570251,
+   8.390528082847595
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 8.392031073570251
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   7.781054197038923,
+   7.808662596870871,
+   7.832576050477869,
+   7.8232998006484085,
+   7.8486286892610435,
+   7.845677165424123,
+   7.796254143995397
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.8232998006484085
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   14.121267223358155,
+   14.258014126827842,
+   14.260655252557052,
+   14.254618895681281,
+   14.270356128090306,
+   14.318915467513236,
+   14.193286745171799
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 14.258014126827842
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   74.94075775146484,
+   75.12234497070312,
+   75.48143005371094,
+   75.24591064453125,
+   75.56164296468098,
+   75.62410736083984,
+   75.05237325032552
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 75.24591064453125
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   133.33708953857422,
+   133.5695343017578,
+   133.8792953491211,
+   134.37081909179688,
+   134.1470718383789,
+   134.3257598876953,
+   134.32268524169922
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 134.1470718383789
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   125.20243453979492,
+   125.13279724121094,
+   125.86547470092773,
+   125.70931243896484,
+   125.59769821166992,
+   125.41439819335938,
+   125.338623046875
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 125.41439819335938
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps through trans (C0)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "1",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   225.54112243652344,
+   224.80487060546875,
+   226.73306274414062,
+   225.95993041992188,
+   225.1161651611328,
+   225.6721954345703,
+   225.7479705810547
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 225.6721954345703
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   4.742248496230768,
+   4.702228867277807,
+   4.756542711841817,
+   4.8145864872222255,
+   4.890310511297109,
+   4.8972486573822644,
+   4.887447483685552
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.8145864872222255
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   3.9288929265642922,
+   3.938222767814757,
+   3.9541264387869064,
+   3.9510303414057173,
+   3.949681766449459,
+   3.95171248345148,
+   3.9467235217018732
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.949681766449459
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   7.772011893136161,
+   7.804354849983664,
+   7.826371739892399,
+   7.846761465072632,
+   7.82134217374465,
+   7.821521899279426,
+   7.813360031913309
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.82134217374465
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   7.688133539472307,
+   7.739873787936042,
+   7.733970782336066,
+   7.79348336949068,
+   7.794688084546258,
+   7.743848393945133,
+   7.748427264830646
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 7.743848393945133
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   75.48006184895833,
+   75.83982849121094,
+   75.56437428792317,
+   75.89478556315105,
+   75.97021993001302,
+   76.01732381184895,
+   75.91389719645183
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 75.89478556315105
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   63.374080657958984,
+   63.7442569732666,
+   64.1454086303711,
+   63.87404823303223,
+   63.90144062042236,
+   63.90272045135498,
+   63.8474235534668
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 63.87404823303223
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   124.88089370727539,
+   125.47583770751953,
+   125.59667205810547,
+   125.49785614013672,
+   125.42412948608398,
+   125.78355026245117,
+   125.45536041259766
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 125.47583770751953
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - metadata packing -> reduction",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "1",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "0"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   123.01517105102539,
+   122.43660736083984,
+   123.24096298217773,
+   123.91731262207031,
+   124.0028190612793,
+   123.7678108215332,
+   123.93881607055664
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 123.7678108215332
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   4.75665430312461,
+   4.804336324030039,
+   4.855912461572764,
+   4.869349859198746,
+   4.849684870972926,
+   4.855055633856326,
+   4.883711993694305
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 4.855055633856326
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "8K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   3.7379873991012573,
+   3.748243414994442,
+   3.7545511135688194,
+   3.7621444665468657,
+   3.751284350048412,
+   3.7505861882007485,
+   3.7496516997997578
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 3.7505861882007485
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   11.59611709912618,
+   11.621546705563864,
+   11.641215960184732,
+   11.637448393780252,
+   11.643903981084408,
+   11.620991945266724,
+   11.6321280002594
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 11.6321280002594
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "8K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    8192,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   14.548345264635588,
+   14.584830384505423,
+   14.612803609747635,
+   14.608060686211838,
+   14.58952095634059,
+   14.592645042820982,
+   14.596365527102822
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 14.592645042820982
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   75.08889516194661,
+   74.84893798828125,
+   75.34830983479817,
+   75.30530039469402,
+   75.49371846516927,
+   75.4681167602539,
+   75.00458526611328
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 75.30530039469402
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "32K D=64",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    64,
+    14
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   60.56934356689453,
+   60.53222370147705,
+   60.558335304260254,
+   60.596991539001465,
+   60.7444486618042,
+   60.652031898498535,
+   60.779263496398926
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 60.596991539001465
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": false,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   183.71481323242188,
+   183.70559692382812,
+   184.31385803222656,
+   184.32716369628906,
+   184.28005981445312,
+   184.2749481201172,
+   184.22886657714844
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 184.2749481201172
+ },
+ {
+  "table": "causal-loo",
+  "row": "all - chained-dot warps M >= 16*warps (C2)",
+  "col": "32K D=128",
+  "env": {
+   "TRITON_DISABLE_SPARSE_GROUP_PERMUTE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_TRANS": "0",
+   "TRITON_ABLATE_SPARSE_META_REDUCE": "0",
+   "TRITON_ABLATE_CHAINED_DOT_WIDE": "1"
+  },
+  "spec": {
+   "kernel": "causal",
+   "shape": [
+    32768,
+    128,
+    12
+   ],
+   "sparse": true,
+   "params": {
+    "kind": "naive",
+    "sel": 2,
+    "grouped": true,
+    "late": true
+   }
+  },
+  "ms_rounds": [
+   231.1065673828125,
+   231.4106903076172,
+   231.93394470214844,
+   232.35891723632812,
+   232.0199737548828,
+   231.7066192626953,
+   231.8233642578125
+  ],
+  "cfg": [
+   64,
+   32,
+   4,
+   3
+  ],
+  "ms": 231.8233642578125
+ }
+]

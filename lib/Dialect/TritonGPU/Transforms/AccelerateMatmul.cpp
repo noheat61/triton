@@ -21,6 +21,7 @@
 #include "triton/Dialect/TritonNvidiaGPU/IR/Dialect.h"
 #include "triton/Tools/LayoutUtils.h"
 #include "triton/Tools/StrUtil.h"
+#include "triton/Tools/Sys/GetEnv.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/Support/Casting.h"
@@ -94,11 +95,12 @@ SmallVector<unsigned> warpsPerTileV2(DotOpInterface dotOp,
   // A transpose breaks the chain, unless it keeps dim 0 in place: then it only
   // regroups the elements of each row (e.g. the scores of a key block for 2:4
   // selection), and rows still map to the next dot's M.
-  auto filter = [&dotOp](Operation *op) {
+  bool keepTrans = !triton::tools::getBoolEnv("TRITON_ABLATE_CHAINED_DOT_TRANS");
+  auto filter = [&dotOp, keepTrans](Operation *op) {
     if (op->getParentRegion() != dotOp->getParentRegion())
       return false;
     auto trans = dyn_cast<TransOp>(op);
-    return !trans || trans.getOrder().front() == 0;
+    return !trans || (keepTrans && trans.getOrder().front() == 0);
   };
   auto slices = mlir::getSlice(dotOp, {filter}, {filter});
   bool hasChainedDot = false;
@@ -120,7 +122,8 @@ SmallVector<unsigned> warpsPerTileV2(DotOpInterface dotOp,
     // the chain's row reductions (softmax) then stay inside a warp. Comparing M
     // with N instead sent a 64 x 128 P @ V (BLOCK_M = 64, head dim 128) to
     // [1, numWarps], and the scores dot with it through the chain.
-    if (shape[0] >= 16 * numWarps || shape[0] >= shape[1]) {
+    bool wide = !triton::tools::getBoolEnv("TRITON_ABLATE_CHAINED_DOT_WIDE");
+    if ((wide && shape[0] >= 16 * numWarps) || shape[0] >= shape[1]) {
       return {(unsigned)numWarps, 1};
     } else {
       return {1, (unsigned)numWarps};
