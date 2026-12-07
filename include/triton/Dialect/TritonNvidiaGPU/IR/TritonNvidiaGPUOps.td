@@ -230,15 +230,23 @@ def TTNG_CLCGetProgramIdOp : TTNG_Op<"clc_get_program_id", [Pure]> {
 // WarpGroupDot Op
 //
 def TTNG_WarpGroupDotOp : TTNG_Op<"warp_group_dot", [
+  AttrSizedOperandSegments,
   DeclareOpInterfaceMethods<InferTypeOpInterface>,
   DeclareOpInterfaceMethods<MemoryEffectsOpInterface>,
-  DeclareOpInterfaceMethods<DotOpInterface>,
+  DeclareOpInterfaceMethods<DotOpInterface, ["verifyDims"]>,
   TypesMatchWith<"result's type matches accumulator's type", "d", "c", "$_self">
 ]> {
   let summary = "warp group dot";
 
   let description = [{
     $d = matrix_multiply($a, $b) + $c. For docs on InputPrecisionAttr, see TT_DotOp
+
+    When the optional $aMeta operand is present, $a is 2:4 structured sparse and
+    this lowers to `wgmma.mma_async.sp` instead of `wgmma.mma_async`. $a then
+    holds only the kept elements, so its K dimension is half of the logical
+    (dense) K, which is the K dimension of $b. $aMeta carries the same i16
+    metadata as `tt.dot_sparse` -- see that op for the format -- laid out with
+    the linear encoding from `getSparseMetadataLayout`.
   }];
 
   let arguments = (ins
@@ -246,6 +254,7 @@ def TTNG_WarpGroupDotOp : TTNG_Op<"warp_group_dot", [
     TTG_MemDescType:$b,
     TT_FpIntTensor:$c,
     Optional<I1>:$useC,
+    Optional<TT_IntTensor>:$aMeta,
     DefaultValuedAttr<TT_InputPrecisionAttr, "::mlir::triton::InputPrecision::IEEE">:$inputPrecision,
     DefaultValuedAttr<I32Attr, "0">:$maxNumImpreciseAcc,
     DefaultValuedAttr<BoolAttr, "false">:$isAsync
@@ -254,12 +263,13 @@ def TTNG_WarpGroupDotOp : TTNG_Op<"warp_group_dot", [
   let results = (outs TT_FpIntTensor:$d);
 
   let assemblyFormat = [{
-    $a`,` $b`,` $c (`,` $useC^)? attr-dict
-    `:` type($a) `*` qualified(type($b)) `->` type($d)
+    $a (`meta` $aMeta^)? `,` $b`,` $c (`,` $useC^)? attr-dict
+    `:` type($a) (`meta` type($aMeta)^)? `*` qualified(type($b)) `->` type($d)
   }];
 
   let extraClassDeclaration = [{
     bool needsPartialAccumulator();
+    bool isSparse() { return getAMeta() != nullptr; }
   }];
 
   let hasVerifier = 1;
@@ -677,7 +687,7 @@ def TTNG_TMAStoreWaitOp : TTNG_Op<"async_tma_store_wait", [MemWaitOpTrait]> {
 
 def TTNG_TCGen5MMAOp : TTNG_Op<"tc_gen5_mma", [
     DeclareOpInterfaceMethods<MemoryEffectsOpInterface>,
-    DeclareOpInterfaceMethods<DotOpInterface>,
+    DeclareOpInterfaceMethods<DotOpInterface, ["verifyDims"]>,
     DeclareOpInterfaceMethods<MMAv5OpInterface>,
     DeclareOpInterfaceMethods<PredicatedOpInterface>,
     DeclareOpInterfaceMethods<MBarrierOpInterface>,
@@ -700,6 +710,12 @@ def TTNG_TCGen5MMAOp : TTNG_Op<"tc_gen5_mma", [
 
     The `isUnsigned` attribute is only relevant when performing an integer MMA operation.
     If true, the integer values are treated as unsigned, otherwise they are treated as signed.
+
+    When the optional $a_meta operand is present, $a is 2:4 structured sparse and
+    this lowers to `tcgen05.mma.sp` instead of `tcgen05.mma`. $a then holds only
+    the kept elements, so its K dimension is half of the logical (dense) K, which
+    is the K dimension of $b. $a_meta is the i16 sparsity metadata matrix
+    resident in tensor memory; see `tt.dot_sparse` for the element format.
   }];
 
   let arguments = (ins
@@ -709,6 +725,7 @@ def TTNG_TCGen5MMAOp : TTNG_Op<"tc_gen5_mma", [
     Optional<TTG_AsyncToken>:$acc_dep,
     I1:$useD,
     I1:$pred,
+    Optional<TTG_MemDescType>:$a_meta,
     Variadic<TTG_MemDescType>:$barriers,
     Variadic<I1>:$barrier_preds,
     UnitAttr:$is_async,
@@ -726,14 +743,20 @@ def TTNG_TCGen5MMAOp : TTNG_Op<"tc_gen5_mma", [
       CArg<"ValueRange", "{}">:$barriers,
       CArg<"ValueRange", "{}">:$barrier_preds,
       CArg<"bool", "false">:$is_async,
-      CArg<"bool", "false">:$is_unsigned)>
+      CArg<"bool", "false">:$is_unsigned,
+      CArg<"Value", "{}">:$a_meta)>
   ];
 
   let assemblyFormat = [{
-    $a `,` $b `,` $d `` custom<Token>($acc_dep, type($token)) `,` $useD`,`
+    $a (`meta` $a_meta^)? `,` $b `,` $d `` custom<Token>($acc_dep, type($token)) `,` $useD`,`
     $pred `` custom<BarriersAndPreds>($barriers, $barrier_preds)
-    attr-dict `:` qualified(type($a)) `,` qualified(type($b)) `,`
+    attr-dict `:` qualified(type($a)) (`meta` qualified(type($a_meta))^)? `,`
+    qualified(type($b)) `,`
     qualified(type($d)) (`,` qualified(type($barriers))^)?
+  }];
+
+  let extraClassDeclaration = [{
+    bool isSparse() { return getAMeta() != nullptr; }
   }];
 
   let hasVerifier = 1;

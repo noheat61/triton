@@ -281,6 +281,15 @@ LogicalResult WarpGroupDotOp::inferReturnTypes(
   return success();
 }
 
+// $a holds only the kept elements when sparse, so its K is half of $b's.
+bool WarpGroupDotOp::verifyDims() {
+  auto aShape = cast<TensorOrMemDesc>(getA().getType()).getShape();
+  auto bShape = getB().getType().getShape();
+  auto aK = aShape[aShape.size() - 1];
+  auto bK = bShape[bShape.size() - 2];
+  return isSparse() ? aK * 2 == bK : aK == bK;
+}
+
 LogicalResult WarpGroupDotOp::verify() {
   auto resTy = getD().getType();
   auto nvmmaEnc = dyn_cast<NvidiaMmaEncodingAttr>(resTy.getEncoding());
@@ -329,6 +338,24 @@ LogicalResult WarpGroupDotOp::verify() {
     }
   }
 
+  if (auto aMeta = getAMeta()) {
+    // wgmma.mma_async.sp reads the sparse A tile from shared memory, and the
+    // pipeliner's splitRSDot (which would have to split the metadata too) only
+    // fires on a register LHS, so keep the sparse LHS in shared memory.
+    if (!isa<MemDescType>(getA().getType()))
+      return emitOpError("sparse WGMMA requires the LHS in shared memory");
+    if (failed(verifySparseDotMetadata(
+            getOperation(),
+            cast<TensorOrMemDesc>(getA().getType()).getShape(),
+            aMeta.getType())))
+      return failure();
+    // The lowering assembles one 32-bit metadata operand out of two i16
+    // elements per instruction, which the layout from getSparseMetadataLayout
+    // guarantees.
+    if (!isa<LinearEncodingAttr>(aMeta.getType().getEncoding()))
+      return emitOpError("sparse WGMMA metadata must have a linear layout");
+  }
+
   return success();
 }
 
@@ -353,7 +380,10 @@ bool WarpGroupDotOp::needsPartialAccumulator() {
   bool accFP32 =
       cast<triton::gpu::TensorOrMemDesc>(d.getType()).getElementType().isF32();
   uint32_t maxNumImpreciseAcc = getMaxNumImpreciseAcc();
-  return isFP8 && accFP32 && maxNumImpreciseAcc <= aTensorTy.getShape()[1];
+  // WGMMA.cpp counts imprecise accumulations in dense K, so compare against
+  // the dense K: when sparse, $a only holds half of it.
+  int64_t denseK = aTensorTy.getShape()[1] * (isSparse() ? 2 : 1);
+  return isFP8 && accFP32 && maxNumImpreciseAcc <= denseK;
 }
 
 // -- WarpGroupDotWaitOp --
@@ -1025,6 +1055,15 @@ static LogicalResult verifyMMADType(Operation *op, Type a, Type b, Type d) {
   return success();
 }
 
+// $a holds only the kept elements when sparse, so its K is half of $b's.
+bool TCGen5MMAOp::verifyDims() {
+  auto aShape = getA().getType().getShape();
+  auto bShape = getB().getType().getShape();
+  auto aK = aShape[aShape.size() - 1];
+  auto bK = bShape[bShape.size() - 2];
+  return isSparse() ? aK * 2 == bK : aK == bK;
+}
+
 LogicalResult TCGen5MMAOp::verify() {
   if (!getIsAsync() && !getBarriers().empty()) {
     return emitOpError("The op is synchronous but a barrier is present.");
@@ -1063,6 +1102,26 @@ LogicalResult TCGen5MMAOp::verify() {
     return emitOpError("Return operand must have a TensorMemory encoding");
   if (retEnc.getFp4Padded())
     return emitOpError("Accumulator must not be fp4_padded");
+
+  if (auto aMeta = getAMeta()) {
+    auto metaTy = cast<MemDescType>(aMeta.getType());
+    if (metaTy.getMemorySpace() !=
+        TensorMemorySpaceAttr::get(getContext()))
+      return emitOpError("sparsity metadata must live in tensor memory");
+    if (failed(verifySparseDotMetadata(getOperation(),
+                                       getA().getType().getShape(), metaTy)))
+      return failure();
+    // The metadata matrix packs two i16 per 32-bit tensor-memory cell, which is
+    // what a TensorMemoryEncodingAttr with colStride 1 describes. Which two
+    // depends on the MMA kind, and sparseMetaRowPaired on that encoding carries
+    // the difference; see SparseBlockedToMMAv5.
+    auto metaEnc = dyn_cast<TensorMemoryEncodingAttr>(metaTy.getEncoding());
+    if (!metaEnc || metaEnc.getColStride() != 1)
+      return emitOpError("sparsity metadata must have a packed TensorMemory "
+                         "encoding (colStride 1)");
+    if (!metaTy.getElementType().isInteger(16))
+      return emitOpError("sparsity metadata must be i16");
+  }
 
   // Check colStride of TMEM operands
   if (auto tmem = dyn_cast<TensorMemoryEncodingAttr>(aEnc)) {
@@ -1246,11 +1305,11 @@ void TCGen5MMAOp::build(OpBuilder &builder, OperationState &state, Type token,
                         Value a, Value b, Value d, Value accDep, Value useD,
                         Value pred, bool twoCtas, bool multicast,
                         ValueRange barriers, ValueRange barrierPreds,
-                        bool isAsync, bool isUnsigned) {
+                        bool isAsync, bool isUnsigned, Value aMeta) {
   if (!barriers.empty()) {
     isAsync = true;
   }
-  build(builder, state, token, a, b, d, accDep, useD, pred, barriers,
+  build(builder, state, token, a, b, d, accDep, useD, pred, aMeta, barriers,
         barrierPreds, isAsync ? builder.getUnitAttr() : UnitAttr(),
         twoCtas ? builder.getUnitAttr() : UnitAttr(),
         multicast ? builder.getUnitAttr() : UnitAttr(),
