@@ -310,6 +310,10 @@ class CUDABackend(BaseBackend):
         passes.common.add_canonicalizer(pm)
         passes.ttir.add_combine(pm)
         passes.ttir.add_reorder_broadcast(pm)
+        # The permutation targets the m16n8 accumulator, i.e. targets whose
+        # dense dot and tl.dot_sparse both lower to MMAv2.
+        if capability // 10 in (8, 12) and not knobs.nvidia.disable_sparse_group_permute:
+            passes.ttir.add_sparse_group_permute(pm)
         passes.common.add_cse(pm)
         passes.common.add_symbol_dce(pm)
         passes.ttir.add_loop_unroll(pm)
@@ -674,4 +678,6 @@ please share the reproducer above with Triton project.
         # to, so it has to separate cache entries: without it, a kernel compiled
         # once with the knob set would keep being served after it is unset.
         sparse_wgmma = int(bool(knobs.nvidia.enable_unverified_sparse_wgmma))
-        return f'{version}-{self.target.arch}-spwgmma{sparse_wgmma}'
+        # Likewise for the 2:4 group permutation, which changes the code generated.
+        group_permute = int(not knobs.nvidia.disable_sparse_group_permute)
+        return f'{version}-{self.target.arch}-spwgmma{sparse_wgmma}-sgp{group_permute}'

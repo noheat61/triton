@@ -56,6 +56,33 @@ def TritonLoopUnroll : Pass</*cli-arg*/"triton-loop-unroll", /*Op*/"mlir::Module
   let dependentDialects = ["mlir::triton::TritonDialect"];
 }
 
+def TritonSparseGroupPermute : Pass</*cli-arg*/"triton-sparse-group-permute", /*Op*/"mlir::ModuleOp"> {
+  let summary = "Reorder a dot's N so that each 2:4 group of its result sits in one thread";
+  let description = [{
+    Dynamic 2:4 sparsity computes a dot, splits each row of its result into
+    groups of four consecutive columns (a reshape to [M, N/4, ...]), keeps two
+    of each group and feeds them to tt.dot_sparse. On an m16n8 MMA accumulator
+    a thread owns columns 2t, 2t+1, 2t+8, 2t+9 of every 16, so each group spans
+    two lanes and the selection needs cross-lane data movement.
+
+    This pass computes the dot with the N columns of its rhs permuted so that
+    physical column 16c + 8a + 2t + b holds column 16c + 4t + 2a + b, and
+    restores the original order on the result with a reshape/trans/reshape
+    that only renames registers. The permutation is pushed into the rhs load's
+    pointers (through a transpose, if any), so it costs nothing at runtime.
+    The rewrite only reorders elements and is therefore always exact; it is
+    applied when the reshape and a tt.dot_sparse follow the dot.
+
+    After such a rewrite, the four groups whose metadata nibbles share one
+    i16 sit in four lanes. When tt.dot_sparse metadata is packed from a
+    reshape to [..., 2, 2], a split chain and an or/add tree with shifts
+    c0 + j * step, the packing is rewritten as a reduction over a [..., 4]
+    view, which lowers to warp shuffles instead of a layout conversion.
+  }];
+
+  let dependentDialects = ["mlir::triton::TritonDialect"];
+}
+
 def TritonLoopInvariantCodeMotion : Pass</*cli-arg*/"triton-licm", /*Op*/"mlir::ModuleOp"> {
   let summary = "MLIR's LICM plus hoist load ops out of loops with masks.";
   let description = [{

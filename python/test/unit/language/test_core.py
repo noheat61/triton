@@ -7406,6 +7406,87 @@ def test_dot_sparse_fp16_accumulator(M, N, K, BLOCK_M, BLOCK_N, BLOCK_K, num_war
     assert rel < 5e-3, f"fp16 accumulator relative error {rel:.2e} is larger than expected"
 
 
+@triton.jit
+def _top2_of_4(s, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr):
+    """Kept values [M, N/2] and dot_sparse metadata [M, N/16] of the top two of every
+    four consecutive columns of s; ties go to the lower column."""
+    G: tl.constexpr = BLOCK_N // 4
+    ev, od = tl.split(tl.reshape(s, (BLOCK_M, G, 2, 2)))
+    x0, x2 = tl.split(ev)
+    x1, x3 = tl.split(od)
+    k0 = ((x1 > x0).to(tl.int32) + (x2 > x0).to(tl.int32) + (x3 > x0).to(tl.int32)) < 2
+    k1 = ((x0 >= x1).to(tl.int32) + (x2 > x1).to(tl.int32) + (x3 > x1).to(tl.int32)) < 2
+    k2 = ((x0 >= x2).to(tl.int32) + (x1 >= x2).to(tl.int32) + (x3 > x2).to(tl.int32)) < 2
+    i0 = tl.where(k0, 0, tl.where(k1, 1, 2))
+    i1 = tl.where(k0, tl.where(k1, 1, tl.where(k2, 2, 3)), tl.where(k1, tl.where(k2, 2, 3), 3))
+    v0 = tl.where(i0 == 0, x0, tl.where(i0 == 1, x1, x2))
+    v1 = tl.where(i1 == 1, x1, tl.where(i1 == 2, x2, x3))
+    ne, no = tl.split(tl.reshape(i0 | (i1 << 2), (BLOCK_M, G // 4, 2, 2)))
+    n0, n2 = tl.split(ne)
+    n1, n3 = tl.split(no)
+    meta = (n0 | (n1 << 4) | (n2 << 8) | (n3 << 12)).to(tl.int16)
+    return tl.reshape(tl.join(v0, v1), (BLOCK_M, BLOCK_N // 2)), meta
+
+
+@pytest.mark.parametrize("BLOCK_N", [32, 64, 128])
+@pytest.mark.parametrize("trans_k", [False, True])
+def test_dot_sparse_dynamic_groups(BLOCK_N, trans_k, device):
+    """Dynamic 2:4: cut each row of a dot result into groups of four, keep the top two
+    and multiply them by V with dot_sparse, as sparse attention does.
+
+    On mma.sp targets triton-sparse-group-permute reorders the first dot's N through
+    the K load (directly or through a transpose); the result must not change. Inputs
+    are small integers, so the reference is exact, ties included.
+    """
+    if not is_cuda():
+        pytest.skip("NVIDIA backend only")
+    capability = torch.cuda.get_device_capability()
+    cc = capability[0] * 10 + capability[1]
+    if not (80 <= cc < 90 or 120 <= cc < 130):
+        pytest.skip("dynamic 2:4 groups are reordered for mma.sp targets")
+
+    M, D, N, BLOCK_M = 64, 32, 128, 64
+    rs = RandomState(17)
+    q = torch.tensor(rs.randint(-2, 3, size=(M, D)), device=device, dtype=torch.float16)
+    k = torch.tensor(rs.randint(-2, 3, size=(N, D)), device=device, dtype=torch.float16)
+    v = torch.tensor(rs.randint(-2, 3, size=(N, D)), device=device, dtype=torch.float16)
+    out = torch.empty((M, D), device=device, dtype=torch.float32)
+
+    @triton.jit
+    def kernel(q_ptr, k_ptr, v_ptr, o_ptr, N, D: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
+               TRANS_K: tl.constexpr):
+        offs_m = tl.arange(0, BLOCK_M)
+        offs_n = tl.arange(0, BLOCK_N)
+        offs_d = tl.arange(0, D)
+        q = tl.load(q_ptr + offs_m[:, None] * D + offs_d[None, :])
+        acc = tl.zeros((BLOCK_M, D), dtype=tl.float32)
+        for start in range(0, N, BLOCK_N):
+            if TRANS_K:
+                kt = tl.trans(tl.load(k_ptr + (start + offs_n)[:, None] * D + offs_d[None, :]))
+            else:
+                kt = tl.load(k_ptr + (start + offs_n)[None, :] * D + offs_d[:, None])
+            s = tl.dot(q, kt)
+            p, meta = _top2_of_4(s, BLOCK_M, BLOCK_N)
+            v = tl.load(v_ptr + (start + offs_n)[:, None] * D + offs_d[None, :])
+            acc = tl.dot_sparse(p.to(tl.float16), v, meta, acc)
+        tl.store(o_ptr + offs_m[:, None] * D + offs_d[None, :], acc)
+
+    compiled = kernel[(1, )](q, k, v, out, N, D=D, BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, TRANS_K=trans_k, num_warps=4)
+
+    s = (q.double() @ k.double().T).view(M, N // 4, 4)
+    # Rank with ties to the lower index, as _top2_of_4 does.
+    beats = (s[:, :, None, :] > s[:, :, :, None]) | ((s[:, :, None, :] == s[:, :, :, None]) &
+                                                     (torch.arange(4, device=device)[None, :] <
+                                                      torch.arange(4, device=device)[:, None]))
+    keep = beats.sum(-1) < 2
+    ref = (torch.where(keep, s, 0).view(M, N) @ v.double()).float()
+    torch.testing.assert_close(out, ref, atol=0, rtol=0)
+    # The reorder is pushed into the K load's pointers.
+    assert re.search(r"tt\.trans .*!tt\.ptr", compiled.asm["ttir"])
+    # The metadata of four neighbouring groups is packed with a reduction.
+    assert '"tt.reduce"' in compiled.asm["ttir"]
+
+
 @pytest.mark.skipif(not is_cuda(), reason="NVIDIA backend only")
 def test_dot_sparse_valid_ttir_3d(fresh_triton_cache):
     """Valid 3D batched dot_sparse generates tt.dot_sparse in TTIR."""

@@ -91,9 +91,14 @@ SmallVector<unsigned> warpsPerTileV2(DotOpInterface dotOp,
   if (rank == 3)
     return getMmaV2WarpsPerCTA(shape, numWarps);
 
+  // A transpose breaks the chain, unless it keeps dim 0 in place: then it only
+  // regroups the elements of each row (e.g. the scores of a key block for 2:4
+  // selection), and rows still map to the next dot's M.
   auto filter = [&dotOp](Operation *op) {
-    return op->getParentRegion() == dotOp->getParentRegion() &&
-           !isa<TransOp>(op);
+    if (op->getParentRegion() != dotOp->getParentRegion())
+      return false;
+    auto trans = dyn_cast<TransOp>(op);
+    return !trans || trans.getOrder().front() == 0;
   };
   auto slices = mlir::getSlice(dotOp, {filter}, {filter});
   bool hasChainedDot = false;
@@ -111,7 +116,11 @@ SmallVector<unsigned> warpsPerTileV2(DotOpInterface dotOp,
     }
   }
   if (hasChainedDot) {
-    if (shape[0] >= shape[1]) {
+    // Put the warps along M whenever every warp still gets a 16-row MMA tile:
+    // the chain's row reductions (softmax) then stay inside a warp. Comparing M
+    // with N instead sent a 64 x 128 P @ V (BLOCK_M = 64, head dim 128) to
+    // [1, numWarps], and the scores dot with it through the chain.
+    if (shape[0] >= 16 * numWarps || shape[0] >= shape[1]) {
       return {(unsigned)numWarps, 1};
     } else {
       return {1, (unsigned)numWarps};

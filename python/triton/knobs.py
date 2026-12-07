@@ -519,6 +519,11 @@ class nvidia_knobs(base_knobs):
     # the knob once that is done.
     enable_unverified_sparse_wgmma: env_bool = env_bool("TRITON_ENABLE_UNVERIFIED_SPARSE_WGMMA")
 
+    # Off switch for triton-sparse-group-permute, which reorders the N of a dot
+    # whose result is cut into 2:4 groups for tl.dot_sparse. Exists to measure
+    # what the pass buys.
+    disable_sparse_group_permute: env_bool = env_bool("TRITON_DISABLE_SPARSE_GROUP_PERMUTE")
+
 
 class amd_knobs(base_knobs):
     use_buffer_ops: env_bool = env_bool("AMDGCN_USE_BUFFER_OPS", True)

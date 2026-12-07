@@ -10,6 +10,7 @@ add_triton_library(TritonTransforms
   LoopUnroll.cpp
   ReorderBroadcast.cpp
   RewriteTensorDescriptorToPointer.cpp
+  SparseGroupPermute.cpp
   ArithTypeConversion.cpp
   FunctionTypeConversion.cpp
 
