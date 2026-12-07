@@ -13,7 +13,7 @@ dfss_flash_naive._prune_2_4). The switches:
   GROUPED  K3: the query heads that share a K/V head go out back to back
 
 K1 and K2 are not switches here: with the current compiler they make no
-difference to the sparse kernel (DFSS_FLASH_ATTN.md, 11/17), and K1 slows the
+difference to the sparse kernel (measured 2026-11-17), and K1 slows the
 dense one. launch(kind="opt") runs dfss_llm_prefill.py's own kernel, which has
 all of K1-K5.
 
