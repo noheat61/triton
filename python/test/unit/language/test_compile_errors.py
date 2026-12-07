@@ -582,3 +582,223 @@ def test_err_nested_function_def():
     err_msg = format_exception(e.type, value=e.value, tb=e.tb)
     assert "StopIteration" not in err_msg, "nested def should not leak StopIteration"
     assert "nested function" in err_msg, "error should mention nested function"
+
+
+# ---- dot_sparse compile-error tests ----
+
+
+def test_dot_sparse_k_dim_mismatch(fresh_triton_cache):
+    """A's K/2 * 2 must equal B's K."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        N: tl.constexpr = 32
+        a = tl.full((M, 16), 0.0, tl.float16)    # K/2 = 16 → K = 32
+        b = tl.full((64, N), 0.0, tl.float16)     # B's K = 64 ≠ 32
+        meta = tl.full((M, 2), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="not compatible for matmul"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_unsupported_dtype(fresh_triton_cache):
+    """Unsupported dtype should fail."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float32)
+        b = tl.full((K, N), 0.0, tl.float32)
+        meta = tl.full((M, K // 16), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Unsupported lhs dtype"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_rank_mismatch(fresh_triton_cache):
+    """input and other must have equal ranks."""
+
+    @triton.jit
+    def kernel():
+        a = tl.full((2, 32, 16), 0.0, tl.float16)   # 3D
+        b = tl.full((32, 32), 0.0, tl.float16)       # 2D
+        meta = tl.full((2, 32, 2), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Both inputs must be 2D or 3D"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_dtype_mismatch(fresh_triton_cache):
+    """lhs and rhs must have the same dtype."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float16)
+        b = tl.full((K, N), 0.0, tl.bfloat16)
+        meta = tl.full((M, K // 16), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Both operands must be same dtype"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_unsupported_rhs_dtype(fresh_triton_cache):
+    """Unsupported rhs dtype should fail even if lhs is valid."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float16)
+        b = tl.full((K, N), 0.0, tl.float32)
+        meta = tl.full((M, K // 16), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Unsupported rhs dtype"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_min_size(fresh_triton_cache):
+    """Dimensions below minimum (M>=16, N>=16, K>=16) should fail."""
+
+    @triton.jit
+    def kernel():
+        # M=8 < 16
+        a = tl.full((8, 16), 0.0, tl.float16)    # M=8, K/2=16
+        b = tl.full((32, 16), 0.0, tl.float16)    # K=32, N=16
+        meta = tl.full((8, 2), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Input shapes should have"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_acc_type_mismatch(fresh_triton_cache):
+    """acc must match the requested out_dtype."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float16)
+        b = tl.full((K, N), 0.0, tl.float16)
+        meta = tl.full((M, K // 16), 0, tl.int16)
+        # out_dtype asks for an fp32 accumulator but acc is fp16
+        acc = tl.full((M, N), 0.0, tl.float16)
+        tl.dot_sparse(a, b, meta, acc=acc, out_dtype=tl.float32)
+
+    with pytest.raises(CompilationError):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_f16_acc_needs_f16_inputs(fresh_triton_cache):
+    """mma.sp only has an fp16 accumulator for fp16 inputs."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.bfloat16)
+        b = tl.full((K, N), 0.0, tl.bfloat16)
+        meta = tl.full((M, K // 16), 0, tl.int16)
+        tl.dot_sparse(a, b, meta, out_dtype=tl.float16)
+
+    with pytest.raises(CompilationError, match="requires float16 inputs"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_out_dtype_unsupported(fresh_triton_cache):
+    """Only float32 and float16 accumulators exist."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float16)
+        b = tl.full((K, N), 0.0, tl.float16)
+        meta = tl.full((M, K // 16), 0, tl.int16)
+        tl.dot_sparse(a, b, meta, out_dtype=tl.bfloat16)
+
+    with pytest.raises(CompilationError, match="Use float32 or float16"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_meta_wrong_dtype(fresh_triton_cache):
+    """Metadata must be i16."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float16)
+        b = tl.full((K, N), 0.0, tl.float16)
+        meta = tl.full((M, K // 16), 0, tl.int32)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Metadata must be int16"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_meta_wrong_k(fresh_triton_cache):
+    """Metadata K must be A's K divided by 8 (dense K divided by 16)."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float16)
+        b = tl.full((K, N), 0.0, tl.float16)
+        meta = tl.full((M, K // 8), 0, tl.int16)  # twice as many columns as needed
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Metadata must be a tensor of shape"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_meta_wrong_m(fresh_triton_cache):
+    """Metadata M must match A's M."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((M, K // 2), 0.0, tl.float16)
+        b = tl.full((K, N), 0.0, tl.float16)
+        meta = tl.full((M // 2, K // 16), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Metadata must be a tensor of shape"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))
+
+
+def test_dot_sparse_meta_wrong_rank(fresh_triton_cache):
+    """Metadata rank must match A's rank."""
+
+    @triton.jit
+    def kernel():
+        M: tl.constexpr = 32
+        K: tl.constexpr = 64
+        N: tl.constexpr = 32
+        a = tl.full((1, M, K // 2), 0.0, tl.float16)
+        b = tl.full((1, K, N), 0.0, tl.float16)
+        meta = tl.full((M, K // 16), 0, tl.int16)
+        tl.dot_sparse(a, b, meta)
+
+    with pytest.raises(CompilationError, match="Metadata must have the same rank"):
+        triton.compile(triton.compiler.ASTSource(fn=kernel, signature={}, constexprs={}))

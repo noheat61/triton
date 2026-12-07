@@ -979,3 +979,275 @@ LogicalResult convertMMADotScaled(triton::DotScaledOp op,
                         typeConverter, rewriter, mmaType, numRegisters,
                         mmaInstrPtxScaled.at(mmaType), emit);
 }
+
+// ---- Sparse MMA (mma.sp) lowering ----
+
+inline static const std::map<TensorCoreType, std::string> mmaInstrPtxSparse = {
+    {TensorCoreType::FP32_FP16_FP16_FP32,
+     "mma.sp.sync.aligned.m16n8k32.row.col.f32.f16.f16.f32"},
+    {TensorCoreType::FP32_BF16_BF16_FP32,
+     "mma.sp.sync.aligned.m16n8k32.row.col.f32.bf16.bf16.f32"},
+    // An fp16 accumulator halves the accumulator's precision but runs at twice
+    // the rate on GPUs whose fp32-accumulate MMA is half rate (all consumer
+    // parts so far). PTX only offers it for fp16 inputs -- ptxas rejects an
+    // fp16 accumulator for bf16 and for the fp8 types -- and the frontend only
+    // selects it when the user passes out_dtype=float16.
+    {TensorCoreType::FP16_FP16_FP16_FP16,
+     "mma.sp.sync.aligned.m16n8k32.row.col.f16.f16.f16.f16"},
+    // 8-bit operands double the instruction's K. PTX ISA defines the metadata
+    // layout of the integer and fp8 variants in the same section, so they all
+    // share getSparseMetadataLayout()'s m16n8k64 mapping.
+    {TensorCoreType::INT32_INT8_INT8_INT32,
+     "mma.sp.sync.aligned.m16n8k64.row.col.satfinite.s32.s8.s8.s32"},
+    {TensorCoreType::FP32_FP8E4M3FN_FP8E4M3FN_FP32,
+     "mma.sp.sync.aligned.m16n8k64.row.col.f32.e4m3.e4m3.f32"},
+    {TensorCoreType::FP32_FP8E4M3FN_FP8E5M2_FP32,
+     "mma.sp.sync.aligned.m16n8k64.row.col.f32.e4m3.e5m2.f32"},
+    {TensorCoreType::FP32_FP8E5M2_FP8E4M3FN_FP32,
+     "mma.sp.sync.aligned.m16n8k64.row.col.f32.e5m2.e4m3.f32"},
+    {TensorCoreType::FP32_FP8E5M2_FP8E5M2_FP32,
+     "mma.sp.sync.aligned.m16n8k64.row.col.f32.e5m2.e5m2.f32"},
+};
+
+static TensorCoreType getMmaTypeSparseDot(RankedTensorType aTy,
+                                          RankedTensorType bTy,
+                                          RankedTensorType dTy) {
+  Type aElemTy = aTy.getElementType();
+  Type bElemTy = bTy.getElementType();
+  if (dTy.getElementType().isF32()) {
+    if (aElemTy.isF16() && bElemTy.isF16())
+      return TensorCoreType::FP32_FP16_FP16_FP32;
+    if (aElemTy.isBF16() && bElemTy.isBF16())
+      return TensorCoreType::FP32_BF16_BF16_FP32;
+    if (llvm::isa<Float8E4M3FNType>(aElemTy) &&
+        llvm::isa<Float8E4M3FNType>(bElemTy))
+      return TensorCoreType::FP32_FP8E4M3FN_FP8E4M3FN_FP32;
+    if (llvm::isa<Float8E4M3FNType>(aElemTy) &&
+        llvm::isa<Float8E5M2Type>(bElemTy))
+      return TensorCoreType::FP32_FP8E4M3FN_FP8E5M2_FP32;
+    if (llvm::isa<Float8E5M2Type>(aElemTy) &&
+        llvm::isa<Float8E4M3FNType>(bElemTy))
+      return TensorCoreType::FP32_FP8E5M2_FP8E4M3FN_FP32;
+    if (llvm::isa<Float8E5M2Type>(aElemTy) &&
+        llvm::isa<Float8E5M2Type>(bElemTy))
+      return TensorCoreType::FP32_FP8E5M2_FP8E5M2_FP32;
+  } else if (dTy.getElementType().isInteger(32)) {
+    // Triton's IR has signless integers, so i8 operands always lower to the
+    // signed .s8 variant, matching the dense int8 dot.
+    if (aElemTy.isInteger(8) && bElemTy.isInteger(8))
+      return TensorCoreType::INT32_INT8_INT8_INT32;
+  } else if (dTy.getElementType().isF16()) {
+    if (aElemTy.isF16() && bElemTy.isF16())
+      return TensorCoreType::FP16_FP16_FP16_FP16;
+  }
+  return TensorCoreType::NOT_APPLICABLE;
+}
+
+// Emit one mma.sp.sync PTX instruction.
+// A: 4 regs (same as dense m16n8k16), B: 4 regs (2x dense), metadata: 1 i32.
+static void callMmaSparse(PTXBuilder &builder, int b, const BaseOffset &baseA,
+                          int bKBase, mlir::triton::PTXInstr &mma,
+                          unsigned numMmaRets, unsigned colsPerThread,
+                          int numCPackedElem, unsigned batchOffset,
+                          ValueTableV2 &ha, ValueTableV2 &hb,
+                          const SmallVector<Value> &fc, Value metadataReg,
+                          const std::string &constraintRet) {
+  auto retArgs = builder.newListOperand(numMmaRets, constraintRet);
+  auto cArgs = builder.newListOperand();
+  for (unsigned i = 0; i < numMmaRets; ++i) {
+    cArgs->listAppend(builder.newOperand(
+        fc[(baseA.m * colsPerThread + 4 * baseA.n) / numCPackedElem + i +
+           batchOffset * b],
+        std::to_string(i)));
+  }
+
+  // A: 4 registers — 2 k-regs x 2 m-tile positions
+  auto aArgs = builder.newListOperand();
+  for (int vk = 0; vk < 2; ++vk) {
+    aArgs->listAppend(
+        builder.newOperand(ha[{b, baseA.m, baseA.k + vk}], "r"));
+    aArgs->listAppend(
+        builder.newOperand(ha[{b, baseA.m + 1, baseA.k + vk}], "r"));
+  }
+
+  // B: 4 registers — 2 B k-groups x 2 k-regs each (covering K=32)
+  auto bArgs = builder.newListOperand();
+  for (int vk = 0; vk < 4; ++vk) {
+    bArgs->listAppend(
+        builder.newOperand(hb[{b, baseA.n, bKBase + vk}], "r"));
+  }
+
+  auto metaArg = builder.newOperand(metadataReg, "r");
+  // The selector picks which thread of each quad supplies the metadata for the
+  // whole quad. getSparseMetadataLayout() gives every thread the metadata of
+  // its own rows, so thread 0 of the quad already holds what the quad needs and
+  // the selector is always 0.
+  auto selectorArg = builder.newConstantOperand("0x0");
+
+  SmallVector<PTXBuilder::Operand *> ops{retArgs, aArgs, bArgs, cArgs,
+                                         metaArg, selectorArg};
+  mma(ops);
+}
+
+LogicalResult convertMMASparseDot(triton::DotSparseOp op,
+                                  triton::DotSparseOp::Adaptor adaptor,
+                                  const LLVMTypeConverter *typeConverter,
+                                  ConversionPatternRewriter &rewriter) {
+  auto loc = op.getLoc();
+  auto aTensorTy = cast<RankedTensorType>(op.getA().getType());
+  auto bTensorTy = cast<RankedTensorType>(op.getB().getType());
+  auto dTensorTy = cast<RankedTensorType>(op.getD().getType());
+
+  TensorCoreType mmaType =
+      getMmaTypeSparseDot(aTensorTy, bTensorTy, dTensorTy);
+  if (mmaType == TensorCoreType::NOT_APPLICABLE)
+    return emitError(loc, "Unsupported data types for sparse MMA");
+  if (mmaInstrPtxSparse.find(mmaType) == mmaInstrPtxSparse.end())
+    return emitError(loc, "No PTX instruction for this sparse MMA type");
+
+  NumRegisters numRegisters = {2, 1, 2}; // same as dense fp16 MMAv2
+
+  int bitwidth = aTensorTy.getElementType().getIntOrFloatBitWidth();
+  auto aShapePerCTA = triton::gpu::getShapePerCTA(aTensorTy);
+  auto bShapePerCTA = triton::gpu::getShapePerCTA(bTensorTy);
+  auto dShapePerCTA = triton::gpu::getShapePerCTA(dTensorTy);
+
+  auto dotOpA = cast<DotOperandEncodingAttr>(aTensorTy.getEncoding());
+  int kWidth = dotOpA.getKWidth();
+  auto repA =
+      cast<NvidiaMmaEncodingAttr>(dotOpA.getParent())
+          .getRepForOperand(aShapePerCTA, bitwidth, kWidth, dotOpA.getOpIdx());
+
+  auto dotOpB = cast<DotOperandEncodingAttr>(bTensorTy.getEncoding());
+  auto repB =
+      cast<NvidiaMmaEncodingAttr>(dotOpB.getParent())
+          .getRepForOperand(bShapePerCTA, bitwidth, kWidth, dotOpB.getOpIdx());
+
+  int repKA = repA[2];   // K/2 / tileK
+  int repKB = repB[1];   // K / tileK = 2 * repKA
+  int repM = repA[1];
+  int repN = repB[2];
+  int repBatch = repA[0];
+
+  // Extract A values (indexed by compressed K)
+  auto ha = getValuesFromDotOperandLayoutStruct(
+      typeConverter, loc, rewriter, adaptor.getA(), repBatch, repM, repKA,
+      aTensorTy, numRegisters);
+
+  // Extract B values (indexed by full K)
+  auto hb = getValuesFromDotOperandLayoutStruct(
+      typeConverter, loc, rewriter, adaptor.getB(), repBatch, repN, repKB,
+      bTensorTy, numRegisters);
+
+  // Load C
+  auto fc = loadC(op.getC(), adaptor.getC(), loc, rewriter);
+
+  // Extract metadata values from the LinearEncoding-annotated metadata tensor.
+  // getSparseMetadataLayout() orders the register bases so that a thread's
+  // elements come out as
+  //   idx = half + 2 * k_rep + 2 * repKA * m_rep
+  // where `half` (register bit 0) is the element the hardware reads from the
+  // upper 16 bits of the metadata operand: the next row for m16n8k32, the next
+  // metadata column for m16n8k64. Which one it is only matters inside that
+  // function; here the two halves of one MMA are always idx 2*m_k and
+  // 2*m_k + 1, packed low and high.
+  auto metaElems = unpackTensorElements(loc, adaptor.getAMeta(), rewriter,
+                                        op.getAMeta().getType());
+
+  auto tb = TritonLLVMOpBuilder(loc, rewriter);
+  MLIRContext *ctx = op->getContext();
+
+  int bitwidthRet = dTensorTy.getElementType().getIntOrFloatBitWidth();
+  auto numMmaRets = static_cast<unsigned>(bitwidthRet / 8); // 4 for f32/i32
+  int numCPackedElem = 4 / static_cast<int>(numMmaRets);    // 1 for f32/i32
+  // i32 (int8 inputs) and packed f16x2 accumulators live in general-purpose
+  // registers; only an f32 accumulator uses "=f", as in the dense path.
+  Type retElemTy = dTensorTy.getElementType();
+  std::string constraintRet =
+      (retElemTy.isInteger(32) || retElemTy.isF16()) ? "=r" : "=f";
+
+  auto rank = dTensorTy.getRank();
+  auto elemsPerThread = triton::gpu::getElemsPerThread(dTensorTy);
+  auto batchOffset =
+      elemsPerThread[rank - 2] * elemsPerThread[rank - 1] / numCPackedElem;
+  unsigned colsPerThread = repN * 2;
+
+  auto i32Ty = rewriter.getIntegerType(32);
+
+  int metaElemsPerThread = static_cast<int>(metaElems.size());
+
+  SmallVector<SmallVector<Value>> metaRegs(repM,
+      SmallVector<Value>(repKA));
+  for (int m = 0; m < repM; ++m) {
+    for (int k = 0; k < repKA; ++k) {
+      // Within each MMA we need 2 elements (row and row+8).
+      // With LinearEncoding, these are at indices (m_k * 2) and (m_k * 2 + 1)
+      // where m_k linearizes (m, k) based on register bases layout.
+      int m_k = m * repKA + k;
+      int idx0 = m_k * 2;     // low 16 bits (row)
+      int idx1 = m_k * 2 + 1; // high 16 bits (row+8)
+
+      Value meta0 = (idx0 < metaElemsPerThread)
+                         ? tb.zext(i32Ty, metaElems[idx0])
+                         : tb.i32_val(0);
+      Value meta1 = (idx1 < metaElemsPerThread)
+                         ? tb.zext(i32Ty, metaElems[idx1])
+                         : tb.i32_val(0);
+
+      Value meta1Shifted = tb.shl(meta1, tb.i32_val(16));
+      metaRegs[m][k] = tb.or_(meta0, meta1Shifted);
+    }
+  }
+
+  // Main MMA emission loop.
+  // outer K iterates over repKA; each step consumes 1 A-tile + 2 B-tiles.
+  for (int b = 0; b < repBatch; ++b) {
+    for (int k = 0; k < repKA; ++k) {
+      for (int m = 0; m < repM; ++m) {
+        for (int n = 0; n < repN; ++n) {
+          Value metadataReg = metaRegs[m][k];
+
+          BaseOffset baseA{numRegisters.m * m, numRegisters.n * n,
+                           numRegisters.k * k};
+          // B's k-base: each A k-step corresponds to 2 B k-steps
+          int bKBase = numRegisters.k * k * 2;
+
+          PTXBuilder builder;
+          auto &mma = *builder.create(mmaInstrPtxSparse.at(mmaType));
+
+          callMmaSparse(builder, b, baseA, bKBase, mma, numMmaRets,
+                        colsPerThread, numCPackedElem, batchOffset, ha, hb, fc,
+                        metadataReg, constraintRet);
+
+          Value mmaOut = builder.launch(rewriter, loc,
+                                        getMmaRetType(mmaType, ctx));
+
+          Type elemTy =
+              cast<LLVM::LLVMStructType>(mmaOut.getType()).getBody()[0];
+          for (unsigned i = 0; i < numMmaRets; ++i) {
+            fc[(numRegisters.m * m * colsPerThread +
+                4 * numRegisters.n * n) /
+                   numCPackedElem +
+               i + batchOffset * b] = tb.extract_val(elemTy, mmaOut, i);
+          }
+        }
+      }
+    }
+  }
+
+  // Pack results
+  Type resElemTy = dTensorTy.getElementType();
+  SmallVector<Value> results(fc.size() * numCPackedElem);
+  for (size_t i = 0; i < fc.size(); ++i) {
+    for (int j = 0; j < numCPackedElem; ++j) {
+      results[i * numCPackedElem + j] =
+          numCPackedElem > 1
+              ? tb.bitcast(tb.extract_element(fc[i], tb.i32_val(j)), resElemTy)
+              : tb.bitcast(fc[i], resElemTy);
+    }
+  }
+  Value res =
+      packTensorElements(loc, typeConverter, results, rewriter, dTensorTy);
+  rewriter.replaceOp(op, res);
+  return success();
+}

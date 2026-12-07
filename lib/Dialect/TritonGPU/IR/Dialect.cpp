@@ -2867,6 +2867,7 @@ CGAEncodingAttr DotOperandEncodingAttr::getCGALayout() const {
   return CGAEncodingAttr::get(getContext(),
                               LinearLayout(std::move(bases), dims, true));
 }
+
 LogicalResult DotOperandEncodingAttr::verify(
     function_ref<::mlir::InFlightDiagnostic()> emitError, unsigned opIdx,
     Attribute parent, unsigned kWidth) {

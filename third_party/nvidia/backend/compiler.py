@@ -35,6 +35,50 @@ def min_dot_size(target: GPUTarget):
     return check_dot_compatibility
 
 
+def get_min_sparse_dot_size(target: GPUTarget):
+
+    # The returned K is the dense K, i.e. twice the K of the 2:4 sparse lhs.
+    def check_dot_compatibility(lhs_type, rhs_type) -> Tuple[int, int, int]:  # [m, n, k]
+        lhs_bitwidth = lhs_type.scalar.primitive_bitwidth
+        rhs_bitwidth = rhs_type.scalar.primitive_bitwidth
+        assert lhs_bitwidth == rhs_bitwidth, "lhs and rhs bitwidth must be the same"
+        if lhs_bitwidth == 8:
+            # mma.sp.sync.aligned.m16n8k64
+            return (16, 8, 64)
+        # mma.sp.sync.aligned.m16n8k32
+        return (16, 8, 32)
+
+    return check_dot_compatibility
+
+
+def get_supported_sparse_dot_dtypes(target: GPUTarget):
+    capability = target.arch
+    # Sparse dot lowers to `mma.sp.sync` (MMAv2), which this backend selects on
+    # sm_80-sm_89 and again on consumer Blackwell (sm_120+): those parts have no
+    # TMEM, so `tcgen05.mma.sp` is unavailable there and `mma.sp.sync` is the
+    # sparse instruction, exactly as for the dense dot. Hopper and datacenter
+    # Blackwell instead have wgmma.sp / tcgen05.mma.sp; falling back to MMAv2
+    # there would be slower than the dense `tl.dot` those targets use, so
+    # reject until those paths are implemented.
+    if not (80 <= capability < 90 or 120 <= capability < 130):
+        return lambda input_dtype: False
+
+    def is_supported(input_dtype):
+        # mma.sp.sync.aligned.m16n8k32
+        if input_dtype.name in ("fp16", "bf16"):
+            return True
+        # mma.sp.sync.aligned.m16n8k64. Triton's IR has signless integers, so
+        # only the signed .s8 variant is reachable, as for the dense int8 dot.
+        if input_dtype.name == "int8":
+            return True
+        # The fp8 flavours of m16n8k64 need sm_89 (ptxas rejects them below).
+        if input_dtype.name in ("fp8e4nv", "fp8e5"):
+            return capability >= 89
+        return False
+
+    return is_supported
+
+
 def get_ptxas(arch: int) -> knobs.NvidiaTool:
     return knobs.nvidia.ptxas_blackwell if arch >= 100 else knobs.nvidia.ptxas
 
@@ -227,8 +271,10 @@ class CUDABackend(BaseBackend):
         capability = int(self._parse_arch(options.arch))
         codegen_fns = {
             "convert_custom_types":
-            cuda.convert_custom_float8_sm80 if capability >= 80 else cuda.convert_custom_float8_sm70, "min_dot_size":
-            min_dot_size(self.target)
+            cuda.convert_custom_float8_sm80 if capability >= 80 else cuda.convert_custom_float8_sm70,
+            "min_dot_size": min_dot_size(self.target),
+            "min_sparse_dot_size": get_min_sparse_dot_size(self.target),
+            "supported_sparse_dot_dtypes": get_supported_sparse_dot_dtypes(self.target),
         }
         return codegen_fns
 
